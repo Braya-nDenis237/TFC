@@ -1,49 +1,37 @@
-// import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout";
-// import { Link } from "@inertiajs/react";
-
-// export default function VariantsIndex({ variants }) {
-//     return (
-//         <AuthenticatedLayout>
-//             <div className="p-6">
-//                 <Link
-//                     href="/variants/create"
-//                     className="bg-blue-500 text-white px-4 py-2"
-//                 >
-//                     Add Variant
-//                 </Link>
-
-//                 <table className="mt-6 w-full">
-//                     <thead>
-//                         <tr>
-//                             <th>Brand</th>
-//                             <th>Model</th>
-//                             <th>Color</th>
-//                             <th>Storage</th>
-//                         </tr>
-//                     </thead>
-
-//                     <tbody>
-//                         {variants.map((v) => (
-//                             <tr key={v.id}>
-//                                 <td>{v.product.brand}</td>
-//                                 <td>{v.model}</td>
-//                                 <td>{v.color}</td>
-//                                 <td>{v.storage}</td>
-//                             </tr>
-//                         ))}
-//                     </tbody>
-//                 </table>
-//             </div>
-//         </AuthenticatedLayout>
-//     );
-// }
-
 import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout";
-import { Link } from "@inertiajs/react";
+import { Link, usePage } from "@inertiajs/react";
 import { useState } from "react";
+import {
+    Users,
+    Package,
+    Package2,
+    PackagePlus,
+    Smartphone,
+    Boxes,
+    ShoppingCart,
+    Wrench,
+    Store,
+    BarChart3,
+    ClipboardList,
+    Shield,
+    Settings,
+    ChevronDown,
+    Truck,
+    Layers3,
+    BoxesIcon,
+    GitBranch,
+} from "lucide-react";
 
 export default function VariantsIndex({ variants = [] }) {
+    const { auth } = usePage().props;
+    const permissions = auth.permissions || [];
     const [search, setSearch] = useState("");
+
+    /*
+    |--------------------------------------------------------------------------
+    | 🔍 FILTER
+    |--------------------------------------------------------------------------
+    */
 
     const filtered = variants.filter(
         (v) =>
@@ -52,74 +40,253 @@ export default function VariantsIndex({ variants = [] }) {
             v.color?.toLowerCase().includes(search.toLowerCase()),
     );
 
+    const canCreateProductVariant = permissions.includes(
+        "create_product_variant",
+    );
+
     return (
         <AuthenticatedLayout>
-            <div className="p-6 space-y-4">
+            <div
+                className="
+                    transition-colors
+                    duration-300
+                    p-6
+                    space-y-6
+                "
+            >
                 {/* HEADER */}
-                <div className="flex justify-between items-center">
-                    <h1 className="text-2xl font-bold">📱 Variants</h1>
+                <div
+                    className="
+                        flex
+                        flex-col
+                        md:flex-row
+                        justify-between
+                        md:items-center
+                        gap-4
+                    "
+                >
+                    <div>
+                        <h1
+                            className="
+                                text-3xl
+                                font-bold
+                                text-gray-800
+                                dark:text-white
+                                transition-colors
+                            "
+                        >
+                            <Layers3/> Variants
+                        </h1>
 
-                    <Link
-                        href="/variants/create"
-                        className="bg-blue-600 text-white px-4 py-2 rounded shadow hover:bg-blue-700"
-                    >
-                        + Ajouter
-                    </Link>
+                        <p
+                            className="
+                                text-gray-500
+                                dark:text-gray-400
+                                mt-1
+                            "
+                        >
+                            Gestion des variantes produits
+                        </p>
+                    </div>
+
+                    {/* ADD BUTTON */}
+                    {canCreateProductVariant && (
+                        <Link
+                            href="/variants/create"
+                            className="
+                            bg-blue-600
+                            hover:bg-blue-700
+                            text-white
+                            px-5
+                            py-2.5
+                            rounded-2xl
+                            shadow-sm
+                            hover:shadow-lg
+                            transition-all
+                            duration-300
+                            hover:scale-105
+                            text-center
+                        "
+                        >
+                            + Ajouter
+                        </Link>
+                    )}
                 </div>
 
                 {/* SEARCH */}
-                <input
-                    type="text"
-                    placeholder="Rechercher (marque, modèle, couleur...)"
-                    className="w-full border rounded p-2"
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                />
+                <div className="relative">
+                    <input
+                        type="text"
+                        placeholder="🔍 Rechercher (marque, modèle, couleur...)"
+                        className="
+                            w-full
+                            border
+                            border-gray-300
+                            dark:border-gray-700
+                            bg-white
+                            dark:bg-gray-900
+                            dark:text-white
+                            rounded-2xl
+                            p-3
+                            shadow-sm
+                            outline-none
+                            focus:ring-2
+                            focus:ring-blue-500
+                            transition-all
+                            duration-300
+                        "
+                        value={search}
+                        onChange={(e) => setSearch(e.target.value)}
+                    />
+                </div>
 
-                {/* TABLE */}
-                <div className="bg-white shadow rounded-lg overflow-hidden">
-                    <table className="w-full text-sm">
-                        <thead className="bg-gray-100 text-left">
-                            <tr>
-                                <th className="p-3">Marque</th>
-                                <th className="p-3">Modèle</th>
-                                <th className="p-3">Couleur</th>
-                                <th className="p-3">Stockage</th>
-                            </tr>
-                        </thead>
+                {/* TABLE CARD */}
+                <div
+                    className="
+                        bg-white
+                        dark:bg-gray-900
+                        border
+                        border-gray-200
+                        dark:border-gray-800
+                        rounded-3xl
+                        shadow-sm
+                        overflow-hidden
+                        transition-all
+                        duration-300
+                    "
+                >
+                    <div className="overflow-x-auto">
+                        <table className="w-full text-sm">
+                            {/* HEADER */}
+                            <thead
+                                className="
+                                    bg-gray-100
+                                    dark:bg-gray-800
+                                    text-left
+                                    transition-colors
+                                "
+                            >
+                                <tr>
+                                    <th className="p-4 dark:text-gray-300">
+                                        Marque
+                                    </th>
 
-                        <tbody>
-                            {filtered.map((v) => (
-                                <tr
-                                    key={v.id}
-                                    className="border-t hover:bg-gray-50"
-                                >
-                                    <td className="p-3 font-medium">
-                                        {v.product?.brand}
-                                    </td>
+                                    <th className="p-4 dark:text-gray-300">
+                                        Modèle
+                                    </th>
 
-                                    <td className="p-3">{v.model}</td>
+                                    <th className="p-4 dark:text-gray-300">
+                                        Couleur
+                                    </th>
 
-                                    <td className="p-3">
-                                        <span className="px-2 py-1 bg-gray-100 rounded text-xs">
-                                            {v.color}
-                                        </span>
-                                    </td>
-
-                                    <td className="p-3">
-                                        <span className="px-2 py-1 bg-blue-100 text-blue-700 rounded text-xs">
-                                            {v.storage} GB
-                                        </span>
-                                    </td>
+                                    <th className="p-4 dark:text-gray-300">
+                                        Stockage
+                                    </th>
                                 </tr>
-                            ))}
-                        </tbody>
-                    </table>
+                            </thead>
+
+                            {/* BODY */}
+                            <tbody>
+                                {filtered.map((v) => (
+                                    <tr
+                                        key={v.id}
+                                        className="
+                                            border-t
+                                            border-gray-100
+                                            dark:border-gray-800
+                                            hover:bg-gray-50
+                                            dark:hover:bg-gray-800/40
+                                            transition-all
+                                            duration-200
+                                        "
+                                    >
+                                        {/* BRAND */}
+                                        <td
+                                            className="
+                                                p-4
+                                                font-semibold
+                                                text-gray-800
+                                                dark:text-white
+                                            "
+                                        >
+                                            {v.product?.brand}
+                                        </td>
+
+                                        {/* MODEL */}
+                                        <td
+                                            className="
+                                                p-4
+                                                text-gray-700
+                                                dark:text-gray-300
+                                            "
+                                        >
+                                            {v.model}
+                                        </td>
+
+                                        {/* COLOR */}
+                                        <td className="p-4">
+                                            <span
+                                                className="
+                                                    px-3
+                                                    py-1
+                                                    bg-gray-100
+                                                    dark:bg-gray-800
+                                                    dark:text-gray-300
+                                                    rounded-full
+                                                    text-xs
+                                                    font-medium
+                                                    transition-colors
+                                                "
+                                            >
+                                                {v.color}
+                                            </span>
+                                        </td>
+
+                                        {/* STORAGE */}
+                                        <td className="p-4">
+                                            <span
+                                                className="
+                                                    px-3
+                                                    py-1
+                                                    bg-blue-100
+                                                    text-blue-700
+                                                    dark:bg-blue-900/30
+                                                    dark:text-blue-400
+                                                    rounded-full
+                                                    text-xs
+                                                    font-semibold
+                                                    transition-colors
+                                                "
+                                            >
+                                                {v.storage} GB
+                                            </span>
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
 
                     {/* EMPTY STATE */}
                     {filtered.length === 0 && (
-                        <div className="p-4 text-center text-gray-500">
-                            Aucun variant trouvé
+                        <div
+                            className="
+                                p-10
+                                text-center
+                                text-gray-500
+                                dark:text-gray-400
+                                transition-colors
+                            "
+                        >
+                            <div className="text-5xl mb-3">📱</div>
+
+                            <p className="text-lg font-medium">
+                                Aucun variant trouvé
+                            </p>
+
+                            <p className="text-sm mt-1">
+                                Essayez une autre recherche
+                            </p>
                         </div>
                     )}
                 </div>

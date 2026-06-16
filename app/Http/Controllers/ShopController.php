@@ -60,7 +60,7 @@ class ShopController extends Controller
             abort(403);
         }
 
-        // 🔥 empêcher suppression si utilisée
+        //  empêcher suppression si utilisée
         if ($shop->users()->count() > 0) {
             return back()->with('error', 'Boutique utilisée par des utilisateurs');
         }

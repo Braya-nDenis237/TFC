@@ -16,7 +16,11 @@ class Sale extends Model
         'client_id',
         'shop_id',
         'remaining',
-        'payment_status'
+        'payment_status',
+        'cashier_id',
+        'validation_status',
+        'validated_at',
+        'invoice_number',
     ];
 
     public function items()
@@ -45,5 +49,13 @@ class Sale extends Model
     protected static function booted()
     {
         static::addGlobalScope(new ShopScope);
+    }
+
+    public function cashier()
+    {
+        return $this->belongsTo(
+            User::class,
+            'cashier_id'
+        );
     }
 }

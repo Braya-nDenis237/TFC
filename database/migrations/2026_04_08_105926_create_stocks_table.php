@@ -23,6 +23,9 @@ return new class extends Migration
 
             $table->integer('quantity')->default(0);
 
+            $table->integer('reserved_quantity')
+                ->default(0);
+
             $table->timestamps();
         });
     }

@@ -13,83 +13,22 @@ use App\Http\Controllers\RepairController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\ShopController;
 use App\Http\Controllers\LogController;
+use App\Http\Controllers\SearchController;
+use App\Http\Controllers\ArrivalController;
+use App\Http\Controllers\PhoneInventoryController;
+use App\Http\Controllers\PhoneMovementController;
+use App\Http\Controllers\StockMovementController;
+use App\Http\Controllers\DemarchageController;
+use App\Http\Controllers\AccessoryDemarchageController;
 // use Illuminate\Foundation\Application;
 use Inertia\Inertia;
 use App\Http\Controllers\DashboardController;
+use App\Models\ProductVariant;
+use App\Models\Client;
 
-
-
-// Route::get('/', function () {
-//     if (auth()->check()) {
-//         return redirect()->route('dashboard');
-//     }
-//     return redirect()->route('login');
-// });
-
-
-// Route::get('/dashboard', [DashboardController::class, 'index'])->middleware(['auth', 'verified'])->name('dashboard');
-
-// Route::middleware('auth')->group(function () {
-//     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
-//     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
-//     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
-// });
-
-// Route::middleware(['auth', 'role:admin'])->group(function () {
-
-//     Route::resource('users', UserController::class);
-// });
-
-// Route::middleware('auth')->group(function () {
-
-//     Route::Resource('products', ProductController::class);
-// });
-
-// Route::middleware(['auth'])->group(function () {
-
-//     Route::resource('variants', ProductVariantController::class);
-// });
-
-// Route::middleware(['auth'])->group(function () {
-
-//     Route::resource('categories', CategoryController::class);
-// });
-
-// Route::middleware(['auth'])->group(function () {
-
-//     Route::resource('phones', PhoneController::class);
-// });
-
-
-
-// Route::middleware(['auth'])->group(function () {
-
-//     Route::get('/stats', [SaleController::class, 'stats']);
-//     Route::get('/sales/{id}/invoice', [SaleController::class, 'invoice']);
-//     Route::post('/payments', [SaleController::class, 'addPayment']);
-//     Route::post('/stock/add', [StockController::class, 'addStock']);
-//     Route::post('/stock/remove', [StockController::class, 'removeStock']);
-//     Route::get('/stock', [StockController::class, 'index']);
-//     Route::post('/stock/adjust', [StockController::class, 'adjustStock']);
-//     Route::get('/stock/dashboard', [StockController::class, 'dashboard']);
-//     Route::resource('repairs', RepairController::class);
-//     Route::get('/reports', [ReportController::class, 'index']);
-//     Route::resource('shops', ShopController::class);
-//     Route::get('/pos', function () {
-//         return Inertia::render('POS/Pos');
-//     });
-//     Route::post('/sales', [SaleController::class, 'store']);
-//     Route::get('/sales', [SaleController::class, 'index']);
-//     Route::get('/phone/search', [PhoneController::class, 'search']);
-// });
-
-// Route::middleware(['auth', 'role:admin'])->group(function () {
-
-//     Route::post('/switch-shop', [UserController::class, 'switchShop']);
-//     Route::post('/switch-back', [UserController::class, 'switchBack']);
-// });
-
-// require __DIR__ . '/auth.php';
+/********************
+ *  WEB ROUTES
+ ********************/
 
 
 
@@ -113,6 +52,9 @@ Route::middleware(['auth'])->group(function () {
     //  USERS (admin)
     Route::resource('users', UserController::class)
         ->middleware('permission:manage_users');
+    //  REPORTS Shops comparison (admin)
+    Route::get('/shops/comparison', [ReportController::class, 'shopsComparison'])
+        ->middleware('permission:view_reports');
 
     //  SHOPS (admin)
     Route::resource('shops', ShopController::class)
@@ -137,15 +79,13 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/phone/search', [PhoneController::class, 'search'])
         ->middleware('permission:manage_phones');
 
-    //  SALES
-    // Route::get('/sales', [SaleController::class, 'index'])
-    //     ->middleware('permission:view_sales');
+
 
     Route::post('/sales', [SaleController::class, 'store'])
         ->middleware('permission:create_sale');
 
     Route::get('/sales/{id}/invoice', [SaleController::class, 'invoice'])
-        ->middleware('permission:view_sales');
+        ->middleware('permission:view_sales')->name('sales.invoice');
 
     Route::post('/payments', [SaleController::class, 'addPayment'])
         ->middleware('permission:add_payment');
@@ -159,6 +99,19 @@ Route::middleware(['auth'])->group(function () {
     //SALES DEBTORS
     Route::get('/debtors', [SaleController::class, 'debtors'])->name('sales.debtors');
     Route::get('/clients/{client}/debts', [SaleController::class, 'clientDebts'])->name('sales.clientDebts');
+
+    //SALES validate
+    Route::post(
+        '/sales/{sale}/validate',
+        [SaleController::class, 'validateSale']
+    )->middleware(
+        'permission:validate_sales'
+    );
+
+    Route::post(
+        '/sales/{sale}/cancel',
+        [SaleController::class, 'cancelSale']
+    )->middleware('permission:cancel_sales');
 
     // STATS
     Route::get('/stats', [SaleController::class, 'stats'])
@@ -180,9 +133,31 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/stock/dashboard', [StockController::class, 'dashboard'])
         ->middleware('permission:view_stock');
 
+    //stock mouvement
+    Route::get(
+        '/phone-movements',
+        [PhoneMovementController::class, 'index']
+    )->middleware('permission:view_stock');
+
+    Route::get(
+        '/stock-movements',
+        [StockMovementController::class, 'index']
+    )->middleware('permission:view_stock');
+
     //  REPAIRS
     Route::resource('repairs', RepairController::class)
         ->middleware('permission:manage_repairs');
+
+    //  REPAIRS telephones
+    Route::post(
+        '/phones/{phone}/send-repair',
+        [PhoneController::class, 'sendToRepair']
+    );
+
+    Route::resource(
+        'repairs',
+        RepairController::class
+    );
 
     //  REPORTS
     Route::get('/reports', [ReportController::class, 'index'])
@@ -194,8 +169,25 @@ Route::middleware(['auth'])->group(function () {
 
     //  POS
     Route::get('/pos', function () {
-        return Inertia::render('POS/Pos');
+
+        $variants = ProductVariant::with([
+            'product.category',
+            'stock'
+        ])
+            ->whereHas('product.category', function ($q) {
+                $q->where('is_serialized', false);
+            })
+            ->get();
+
+        $clients = Client::where('shop_id', activeShopId())->get();
+
+        return Inertia::render('POS/Pos', [
+            'variants' => $variants,
+            'clients' => $clients,
+        ]);
     })->middleware('permission:create_sale');
+    //  GLOBAL SEARCH
+    Route::get('/global-search', [SearchController::class, 'search']);
 });
 
 
@@ -203,7 +195,126 @@ Route::middleware(['auth'])->group(function () {
 Route::middleware(['auth', 'permission:manage_shops'])->group(function () {
 
     Route::post('/switch-shop', [UserController::class, 'switchShop']);
-    Route::post('/switch-back', [UserController::class, 'switchBack']);
+    // Route::post('/switch-back', [UserController::class, 'switchBack']);
 });
+
+// arrivals
+Route::resource('arrivals', ArrivalController::class);
+Route::get(
+    '/arrivals/{arrival}',
+    [ArrivalController::class, 'show']
+)->name('arrivals.show');
+
+//inventory
+// Route::get(
+//     '/phone-inventory',
+//     [PhoneInventoryController::class, 'index']
+// );
+Route::get(
+    '/phone-inventory',
+    [PhoneInventoryController::class, 'index']
+)
+    ->middleware('permission:view_stock')
+    ->name('phone.inventory');
+
+Route::get(
+    '/phone-inventory/model/{variant}',
+    [PhoneInventoryController::class, 'show']
+)->name('phone.inventory.show');
+
+Route::get(
+    '/phones/{phone}',
+    [PhoneController::class, 'show']
+)->name('phones.show');
+
+//Demarches
+Route::resource(
+    'demarchages',
+    DemarchageController::class
+)->only([
+    'index',
+    'store',
+    'show'
+]);
+
+Route::get(
+    '/demarchages',
+    [DemarchageController::class, 'index']
+);
+
+Route::post(
+    '/demarchages/{demarchage}/return',
+    [
+        DemarchageController::class,
+        'returnStock'
+    ]
+);
+
+Route::post(
+    '/demarchages/{demarchage}/partial',
+    [
+        DemarchageController::class,
+        'partialPayment'
+    ]
+);
+
+Route::post(
+    '/demarchages/{demarchage}/confirm-sale',
+    [
+        DemarchageController::class,
+        'confirmSale'
+    ]
+);
+
+//demarchages de accessoires
+
+Route::resource(
+    'accessory-demarchages',
+    AccessoryDemarchageController::class
+)->only([
+    'index',
+    'store'
+]);
+
+Route::post(
+    '/accessory-demarchages/{demarchage}/return',
+    [
+        AccessoryDemarchageController::class,
+        'returnStock'
+    ]
+);
+
+Route::post(
+    '/accessory-demarchages/{demarchage}/confirm-sale',
+    [
+        AccessoryDemarchageController::class,
+        'confirmSale'
+    ]
+);
+
+Route::get(
+    '/reports/daily/export',
+    [ReportController::class, 'exportDaily']
+)->name('reports.daily.export');
+
+Route::get(
+    '/reports/inventory/export',
+    [ReportController::class, 'exportInventory']
+)->name('reports.inventory.export');
+
+Route::get(
+    '/reports/demarchages/export',
+    [ReportController::class, 'exportDemarchages']
+)->name('reports.demarchage.export');
+
+Route::get(
+    '/reports/arrivals/export',
+    [ReportController::class, 'exportArrivals']
+)->name('reports.arrival.export');
+
+Route::get(
+    '/reports/repairs/export',
+    [ReportController::class, 'exportRepairs']
+)->name('reports.repairs.export');
 
 require __DIR__ . '/auth.php';

@@ -1,78 +1,5 @@
 <?php
 
-// namespace App\Http\Controllers;
-
-// use App\Models\Product;
-// use App\Models\Category;
-// use Inertia\Inertia;
-// use Illuminate\Http\Request;
-
-// class ProductController extends Controller
-// {
-
-//     public function index()
-//     {
-
-//         $products = Product::with('category')->get();
-
-//         return Inertia::render('Products/ProductsIndex',[
-//             'products'=>$products
-//         ]);
-//     }
-
-//     public function create()
-//     {
-
-//         $categories = Category::all();
-
-//         return Inertia::render('Products/CreateProduct',[
-//             'categories'=>$categories
-//         ]);
-//     }
-
-//     public function store(Request $request)
-//     {
-
-//         Product::create([
-//             'brand'=>$request->brand,
-//             'category_id'=>$request->category_id
-//         ]);
-
-//         return redirect()->route('products.index');
-//     }
-
-//     public function edit(Product $product)
-//     {
-
-//         $categories = Category::all();
-
-//         return Inertia::render('Products/EditProduct',[
-//             'product'=>$product,
-//             'categories'=>$categories
-//         ]);
-//     }
-
-//     public function update(Request $request, Product $product)
-//     {
-
-//         $product->update([
-//             'brand'=>$request->brand,
-//             'category_id'=>$request->category_id
-//         ]);
-
-//         return redirect()->route('products.index');
-//     }
-
-//     public function destroy(Product $product)
-//     {
-
-//         $product->delete();
-
-//         return redirect()->route('products.index');
-//     }
-
-// }
-
 namespace App\Http\Controllers;
 
 use App\Models\Product;
@@ -103,7 +30,8 @@ class ProductController extends Controller
 
     public function store(Request $request)
     {
-        // 🔥 VALIDATION
+        // dd(activeShopId());
+        //  VALIDATION
         $request->validate([
             'brand' => 'required|string|max:255',
             'category_id' => 'required|exists:categories,id'
@@ -112,7 +40,7 @@ class ProductController extends Controller
         Product::create([
             'brand' => $request->brand,
             'category_id' => $request->category_id,
-            'shop_id' => activeShopId() // 🔥 MULTI BOUTIQUE
+            'shop_id' => activeShopId() //  MULTI BOUTIQUE
         ]);
 
         return redirect()->route('products.index');
@@ -120,7 +48,7 @@ class ProductController extends Controller
 
     public function edit(Product $product)
     {
-        // 🔒 SECURITÉ
+        //  SECURITÉ
         if ($product->shop_id !== activeShopId()) {
             abort(403);
         }
@@ -133,12 +61,12 @@ class ProductController extends Controller
 
     public function update(Request $request, Product $product)
     {
-        // 🔒 SECURITÉ
+        //  SECURITÉ
         if ($product->shop_id !== activeShopId()) {
             abort(403);
         }
 
-        // 🔥 VALIDATION
+        //  VALIDATION
         $request->validate([
             'brand' => 'required|string|max:255',
             'category_id' => 'required|exists:categories,id'
@@ -154,7 +82,7 @@ class ProductController extends Controller
 
     public function destroy(Product $product)
     {
-        // 🔒 SECURITÉ
+        //  SECURITÉ
         if ($product->shop_id !== activeShopId()) {
             abort(403);
         }

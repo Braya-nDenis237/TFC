@@ -1,161 +1,71 @@
-// import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout";
-// import { router } from "@inertiajs/react";
-
-// export default function StockIndex({ variants }) {
-//     function addStock(id) {
-//         const qty = prompt("Quantité à ajouter");
-
-//         if (!qty) return;
-
-//         router.post("/stock/add", {
-//             variant_id: id,
-//             quantity: qty,
-//         });
-//     }
-
-//     function removeStock(id) {
-//         const qty = prompt("Quantité à retirer");
-
-//         if (!qty) return;
-
-//         router.post("/stock/remove", {
-//             variant_id: id,
-//             quantity: qty,
-//         });
-//     }
-
-//     function adjustStock(variant) {
-//         const qty = prompt("Stock réel ?");
-
-//         if (!qty) return;
-
-//         router.post("/stock/adjust", {
-//             variant_id: variant.id,
-//             quantity: qty,
-//         });
-//     }
-
-//     return (
-//         <AuthenticatedLayout>
-//             <div className="p-6">
-//                 <h2 className="text-xl font-bold mb-4">Gestion du Stock</h2>
-
-//                 <table className="w-full border">
-//                     <thead>
-//                         <tr>
-//                             <th>Produit</th>
-//                             <th>Catégorie</th>
-//                             <th>Stock</th>
-//                             <th>Actions</th>
-//                         </tr>
-//                     </thead>
-
-//                     <tbody>
-//                         {variants.map((v) => (
-//                             <tr key={v.id} className="border">
-//                                 <td>
-//                                     {v.product.brand} {v.model}
-//                                 </td>
-
-//                                 <td>{v.product.category.name}</td>
-
-//                                 <td
-//                                     className={
-//                                         v.stock?.quantity < 5
-//                                             ? "text-red-500"
-//                                             : ""
-//                                     }
-//                                 >
-//                                     {v.stock?.quantity || 0}
-//                                 </td>
-
-//                                 <td>
-//                                     <button
-//                                         onClick={() => addStock(v.id)}
-//                                         className="bg-green-500 text-white px-2 mr-2"
-//                                     >
-//                                         + Ajouter
-//                                     </button>
-
-//                                     <button
-//                                         onClick={() => removeStock(v.id)}
-//                                         className="bg-red-500 text-white px-2"
-//                                     >
-//                                         - Retirer
-//                                     </button>
-//                                 </td>
-
-//                                 <td
-//                                     className={
-//                                         (v.stock?.quantity || 0) <=
-//                                         (v.stock?.min_stock || 5)
-//                                             ? "text-red-500 font-bold"
-//                                             : ""
-//                                     }
-//                                 >
-//                                     {v.stock?.quantity || 0}
-//                                 </td>
-//                                 {(v.stock?.quantity || 0) <=
-//                                     (v.stock?.min_stock || 5) && (
-//                                     <span className="text-red-500 ml-2">
-//                                         ⚠ Stock faible
-//                                     </span>
-//                                 )}
-//                                 <button
-//                                     onClick={() => adjustStock(v)}
-//                                     className="bg-yellow-500 text-white px-2 ml-2"
-//                                 >
-//                                     Inventaire
-//                                 </button>
-//                                 <p>Différence: {newQty - oldQty}</p>
-//                             </tr>
-//                         ))}
-//                     </tbody>
-//                 </table>
-//             </div>
-//         </AuthenticatedLayout>
-//     );
-// }
-
 import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout";
-import { router } from "@inertiajs/react";
+import { router, useForm, Link } from "@inertiajs/react";
 import { useState } from "react";
+import {
+    Users,
+    UserStar,
+    Package,
+    Package2,
+    PackagePlus,
+    Smartphone,
+    Boxes,
+    ShoppingCart,
+    Wrench,
+    Store,
+    BarChart3,
+    FileBarChart2Icon,
+    ClipboardList,
+    Shield,
+    Settings,
+    ChevronDown,
+    Truck,
+    Layers3,
+    BoxesIcon,
+    GitBranch,
+    Camera,
+    ScanLine,
+    History,
+    Award,
+    Trophy,
+    TriangleAlert,
+    Bookmark,
+    Building2,
+    BadgeCheck,
+    HardDrive,
+    BadgeCentIcon,
+    BadgeCent,
+    Clock3,
+    BadgeDollarSign,
+    LockKeyholeIcon,
+    PackageOpenIcon,
+    Plus,
+    Minus,
+    Activity,
+} from "lucide-react";
 
-export default function StockIndex({ variants }) {
+export default function StockIndex({ variants = [] }) {
     const [modalOpen, setModalOpen] = useState(false);
     const [actionType, setActionType] = useState("");
     const [selectedVariant, setSelectedVariant] = useState(null);
     const [quantity, setQuantity] = useState("");
+    const [showAccessoryDemarchage, setShowAccessoryDemarchage] =
+        useState(false);
 
-    // function addStock(id) {
-    //     const qty = prompt("Quantité à ajouter");
-    //     if (!qty) return;
+    // const [selectedVariant, setSelectedVariant] = useState(null);
+    const { data, setData, post, reset } = useForm({
+        variant_id: "",
+        name: "",
+        phone: "",
+        quantity: "",
+        expected_amount: "",
+        notes: "",
+    });
 
-    //     router.post("/stock/add", {
-    //         variant_id: id,
-    //         quantity: qty,
-    //     });
-    // }
-
-    // function removeStock(id) {
-    //     const qty = prompt("Quantité à retirer");
-    //     if (!qty) return;
-
-    //     router.post("/stock/remove", {
-    //         variant_id: id,
-    //         quantity: qty,
-    //     });
-    // }
-
-    // function adjustStock(id) {
-    //     const qty = prompt("Stock réel ?");
-    //     if (!qty) return;
-
-    //     router.post("/stock/adjust", {
-    //         variant_id: id,
-    //         quantity: qty,
-    //     });
-    // }
+    /*
+    |--------------------------------------------------------------------------
+    |  OPEN MODAL
+    |--------------------------------------------------------------------------
+    */
 
     function openModal(type, variant) {
         setActionType(type);
@@ -164,9 +74,21 @@ export default function StockIndex({ variants }) {
         setModalOpen(true);
     }
 
+    /*
+    |--------------------------------------------------------------------------
+    |  CLOSE MODAL
+    |--------------------------------------------------------------------------
+    */
+
     function closeModal() {
         setModalOpen(false);
     }
+
+    /*
+    |--------------------------------------------------------------------------
+    |  SUBMIT
+    |--------------------------------------------------------------------------
+    */
 
     function submit() {
         if (!quantity || quantity <= 0) {
@@ -174,14 +96,26 @@ export default function StockIndex({ variants }) {
             return;
         }
 
+        const currentStock = selectedVariant?.stock?.quantity || 0;
+
+        if (actionType === "remove" && Number(quantity) > currentStock) {
+            alert("Stock insuffisant");
+            return;
+        }
+
         let url = "";
 
-        if (actionType === "add") url = "/stock/add";
-        if (actionType === "remove") url = "/stock/remove";
-        if (actionType === "remove" && quantity > stock) {
-            alert("Stock insuffisant");
+        if (actionType === "add") {
+            url = "/stock/add";
         }
-        if (actionType === "adjust") url = "/stock/adjust";
+
+        if (actionType === "remove") {
+            url = "/stock/remove";
+        }
+
+        if (actionType === "adjust") {
+            url = "/stock/adjust";
+        }
 
         router.post(
             url,
@@ -190,151 +124,783 @@ export default function StockIndex({ variants }) {
                 quantity,
             },
             {
-                onSuccess: () => closeModal(),
+                onSuccess: () => {
+                    closeModal();
+                },
             },
         );
     }
 
+    /*
+    |--------------------------------------------------------------------------
+    |  BADGE STATUS
+    |--------------------------------------------------------------------------
+    */
+
+    function stockStatus(qty, min) {
+        if (qty <= min) {
+            return (
+                <span
+                    className="
+                        bg-red-100
+                        text-red-700
+                        dark:bg-red-900/30
+                        dark:text-red-400
+                        px-3
+                        py-1
+                        rounded-full
+                        text-xs
+                        font-semibold
+                    "
+                >
+                    ⚠ Stock faible
+                </span>
+            );
+        }
+
+        return (
+            <span
+                className="
+                    bg-green-100
+                    text-green-700
+                    dark:bg-green-900/30
+                    dark:text-green-400
+                    px-3
+                    py-1
+                    rounded-full
+                    text-xs
+                    font-semibold
+                "
+            >
+                ✔ Disponible
+            </span>
+        );
+    }
+    /*
+    |--------------------------------------------------------------------------
+    |  SUBMIT ACCESSORY DEMARCHAGE
+    |--------------------------------------------------------------------------
+    */
+    function submitAccessoryDemarchage(e) {
+        e.preventDefault();
+
+        if (parseInt(data.quantity) > selectedVariant.stock.quantity) {
+            alert("Stock insuffisant");
+            return;
+        }
+
+        post("/accessory-demarchages", {
+            onSuccess: () => {
+                reset();
+
+                setShowAccessoryDemarchage(false);
+
+                setSelectedVariant(null);
+            },
+        });
+    }
+
     return (
         <AuthenticatedLayout>
-            <div className="p-6">
-                <h2 className="text-xl font-bold mb-4">📦 Gestion du Stock</h2>
-
-                <table className="w-full border bg-white shadow rounded">
-                    <thead className="bg-gray-100">
-                        <tr>
-                            <th className="p-2">Produit</th>
-                            <th>Catégorie</th>
-                            <th>Stock</th>
-                            <th>Statut</th>
-                            <th>Actions</th>
-                        </tr>
-                    </thead>
-
-                    <tbody>
-                        {variants.map((v) => {
-                            const qty = v.stock?.quantity || 0;
-                            const min = v.stock?.min_stock || 5;
-                            const isLow = qty <= min;
-
-                            return (
-                                <tr key={v.id} className="border-t">
-                                    <td className="p-2">
-                                        {v.product.brand} {v.model}
-                                    </td>
-
-                                    <td>{v.product.category.name}</td>
-
-                                    <td
-                                        className={
-                                            isLow
-                                                ? "text-red-500 font-bold"
-                                                : ""
-                                        }
-                                    >
-                                        {qty}
-                                    </td>
-
-                                    {/* 🔥 STATUT */}
-                                    <td>
-                                        {isLow ? (
-                                            <span className="text-red-500">
-                                                ⚠ Stock faible
-                                            </span>
-                                        ) : (
-                                            <span className="text-green-600">
-                                                ✔ OK
-                                            </span>
-                                        )}
-                                    </td>
-
-                                    {/* 🔥 ACTIONS */}
-                                    <td className="space-x-2">
-                                        <button
-                                            onClick={() => openModal("add", v)}
-                                        >
-                                            + Ajouter
-                                        </button>
-
-                                        <button
-                                            onClick={() =>
-                                                openModal("remove", v)
-                                            }
-                                        >
-                                            - Retirer
-                                        </button>
-
-                                        <button
-                                            onClick={() =>
-                                                openModal("adjust", v)
-                                            }
-                                        >
-                                            Inventaire
-                                        </button>
-                                    </td>
-                                </tr>
-                            );
-                        })}
-                    </tbody>
-                </table>
-            </div>
-            {modalOpen && (
-                <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center">
-                    <div className="bg-white p-6 rounded shadow w-80">
-                        <h2 className="text-lg font-bold mb-3">
-                            {actionType === "add" && "➕ Ajouter stock"}
-                            {actionType === "remove" && "➖ Retirer stock"}
-                            {actionType === "adjust" && "📊 Inventaire"}
+            {showAccessoryDemarchage && (
+                <div
+                    className="
+            fixed
+            inset-0
+            bg-black/50
+            flex
+            items-center
+            justify-center
+            z-50
+        "
+                >
+                    <div
+                        className="
+                bg-white
+                dark:bg-gray-900
+                rounded-3xl
+                p-8
+                w-full
+                max-w-lg
+            "
+                    >
+                        <h2 className="text-2xl font-bold mb-6">
+                            <UserStar /> Sortie Démarcheur
                         </h2>
 
-                        <p className="mb-2">
-                            {selectedVariant.product.brand}{" "}
-                            {selectedVariant.model}
-                        </p>
-
-                        <p className="text-sm text-gray-500 mb-3">
-                            Stock actuel :{" "}
-                            {selectedVariant.stock?.quantity || 0}
-                        </p>
-
-                        <input
-                            type="number"
-                            placeholder="Quantité"
-                            value={quantity}
-                            onChange={(e) => setQuantity(e.target.value)}
-                            className="border p-2 w-full mb-3"
-                        />
-
-                        {/* 🔥 différence inventaire */}
-                        {actionType === "adjust" && quantity && (
-                            <p className="text-sm mb-2">
-                                Différence :
-                                <span className="ml-2 font-bold">
-                                    {quantity -
-                                        (selectedVariant.stock?.quantity || 0)}
-                                </span>
-                            </p>
+                        {selectedVariant && (
+                            <div className="mb-4 text-sm text-gray-500">
+                                {selectedVariant.product?.brand}{" "}
+                                {selectedVariant.model}
+                                <br />
+                                Stock disponible :{" "}
+                                {selectedVariant.stock?.quantity}
+                            </div>
                         )}
 
-                        <div className="flex justify-between">
-                            <button
-                                onClick={closeModal}
-                                className="bg-gray-400 text-white px-3 py-1 rounded"
-                            >
-                                Annuler
-                            </button>
+                        <form
+                            onSubmit={submitAccessoryDemarchage}
+                            className="space-y-4"
+                        >
+                            <input
+                                placeholder="Nom démarcheur"
+                                value={data.name}
+                                onChange={(e) =>
+                                    setData("name", e.target.value)
+                                }
+                                className="
+                        w-full
+                        border
+                        rounded-2xl
+                        p-3
+                    "
+                            />
 
-                            <button
-                                onClick={submit}
-                                className="bg-blue-500 text-white px-3 py-1 rounded"
-                            >
-                                Valider
-                            </button>
-                            <button onClick={() => setQuantity(10)}>+10</button>
-                        </div>
+                            <input
+                                placeholder="Téléphone"
+                                value={data.phone}
+                                onChange={(e) =>
+                                    setData("phone", e.target.value)
+                                }
+                                className="
+                        w-full
+                        border
+                        rounded-2xl
+                        p-3
+                    "
+                            />
+
+                            <input
+                                type="number"
+                                placeholder="Quantité"
+                                value={data.quantity}
+                                onChange={(e) =>
+                                    setData("quantity", e.target.value)
+                                }
+                                className="
+                        w-full
+                        border
+                        rounded-2xl
+                        p-3
+                    "
+                            />
+
+                            <input
+                                type="number"
+                                placeholder="Montant attendu"
+                                value={data.expected_amount}
+                                onChange={(e) =>
+                                    setData("expected_amount", e.target.value)
+                                }
+                                className="
+                        w-full
+                        border
+                        rounded-2xl
+                        p-3
+                    "
+                            />
+
+                            <textarea
+                                rows="3"
+                                placeholder="Notes"
+                                value={data.notes}
+                                onChange={(e) =>
+                                    setData("notes", e.target.value)
+                                }
+                                className="
+                        w-full
+                        border
+                        rounded-2xl
+                        resize-none
+                        p-3
+                    "
+                            />
+
+                            <div className="flex justify-end gap-3">
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        setShowAccessoryDemarchage(false);
+                                        setSelectedVariant(null);
+                                    }}
+                                    className="
+                            bg-gray-300
+                            px-4
+                            py-2
+                            rounded-2xl
+                        "
+                                >
+                                    Annuler
+                                </button>
+
+                                <button
+                                    type="submit"
+                                    className="
+                            bg-orange-600
+                            text-white
+                            px-5
+                            py-2
+                            rounded-2xl
+                        "
+                                >
+                                    Confirmer
+                                </button>
+                            </div>
+                        </form>
                     </div>
                 </div>
             )}
+            <div
+                className="
+                    transition-colors
+                    duration-300
+                    p-6
+                    space-y-6
+                "
+            >
+                {/* HEADER */}
+                <div
+                    className="         flex
+                                        flex-col
+                                        md:flex-row
+                                        justify-between
+                                        md:items-center
+                                        gap-4"
+                >
+                    <div>
+                        <h1
+                            className="
+                            text-3xl
+                            font-bold
+                            text-gray-800
+                            dark:text-white
+                        "
+                        >
+                            <PackageOpenIcon /> Gestion du stock
+                        </h1>
+
+                        <p
+                            className="
+                            text-gray-500
+                            dark:text-gray-400
+                            mt-1
+                        "
+                        >
+                            Gérez les mouvements de stock
+                        </p>
+                    </div>
+
+                    <div
+                        className="                        flex
+                                        flex-col
+                                        md:flex-row
+                                        justify-between
+                                        md:items-center
+                                        gap-4"
+                    >
+                        <div className="flex gap-3">
+                            <Link
+                                href="/stock-movements"
+                                className="
+                                            bg-green-600
+                                            hover:bg-green-700
+                                            text-white
+                                            px-5
+                                            py-3
+                                            rounded-2xl
+                                            shadow-sm
+                                            hover:shadow-lg
+                                            transition-all
+                                            duration-300
+                                            hover:scale-105
+                                        "
+                            >
+                                Historique Stock Accessoires
+                            </Link>
+                        </div>
+                        <div className="flex gap-3">
+                            <Link
+                                href="/stock/dashboard"
+                                className="
+                            bg-blue-600
+                            text-white
+                            px-5
+                            py-3
+                            rounded-2xl
+                            font-semibold
+                        "
+                            >
+                                Dashboard Stock
+                            </Link>
+                        </div>
+                    </div>
+                </div>
+
+                {/* TABLE CARD */}
+                <div
+                    className="
+                        bg-white
+                        dark:bg-gray-900
+                        border
+                        border-gray-200
+                        dark:border-gray-800
+                        rounded-3xl
+                        shadow-sm
+                        overflow-hidden
+                        transition-all
+                        duration-300
+                    "
+                >
+                    <div className="overflow-x-auto">
+                        <table className="w-full text-sm">
+                            {/* TABLE HEADER */}
+                            <thead
+                                className="
+                                    bg-gray-100
+                                    dark:bg-gray-800
+                                    text-left
+                                "
+                            >
+                                <tr>
+                                    <th className="p-4 dark:text-gray-300">
+                                        Produit
+                                    </th>
+
+                                    <th className="p-4 dark:text-gray-300">
+                                        Catégorie
+                                    </th>
+
+                                    <th className="p-4 dark:text-gray-300">
+                                        Stock
+                                    </th>
+
+                                    <th className="p-4 dark:text-gray-300">
+                                        Statut
+                                    </th>
+
+                                    <th className="p-4 dark:text-gray-300">
+                                        Actions
+                                    </th>
+                                </tr>
+                            </thead>
+
+                            {/* BODY */}
+                            <tbody>
+                                {variants.map((v) => {
+                                    const qty = v.stock?.quantity || 0;
+
+                                    const min = v.stock?.min_stock || 5;
+
+                                    const isLow = qty <= min;
+
+                                    return (
+                                        <tr
+                                            key={v.id}
+                                            className="
+                                                border-t
+                                                border-gray-100
+                                                dark:border-gray-800
+                                                hover:bg-gray-50
+                                                dark:hover:bg-gray-800/40
+                                                transition-all
+                                                duration-200
+                                            "
+                                        >
+                                            {/* PRODUCT */}
+                                            <td
+                                                className="
+                                                    p-4
+                                                    font-semibold
+                                                    text-gray-800
+                                                    dark:text-white
+                                                "
+                                            >
+                                                {v.product.brand} {v.model}
+                                            </td>
+
+                                            {/* CATEGORY */}
+                                            <td
+                                                className="
+                                                    p-4
+                                                    text-gray-700
+                                                    dark:text-gray-300
+                                                "
+                                            >
+                                                {v.product.category.name}
+                                            </td>
+
+                                            {/* STOCK */}
+                                            <td
+                                                className={`
+                                                    p-4
+                                                    font-bold
+                                                    ${
+                                                        isLow
+                                                            ? "text-red-500"
+                                                            : "text-green-600"
+                                                    }
+                                                `}
+                                            >
+                                                {qty}
+                                            </td>
+
+                                            {/* STATUS */}
+                                            <td className="p-4">
+                                                {stockStatus(qty, min)}
+                                            </td>
+
+                                            {/* ACTIONS */}
+                                            <td className="p-4">
+                                                <div
+                                                    className="
+                                                    flex
+                                                    flex-wrap
+                                                    gap-2
+                                                "
+                                                >
+                                                    {/* ADD */}
+                                                    <button
+                                                        onClick={() =>
+                                                            openModal("add", v)
+                                                        }
+                                                        className="
+                                                            bg-green-600
+                                                            hover:bg-green-700
+                                                            text-white
+                                                            px-3
+                                                            py-2
+                                                            rounded-xl
+                                                            text-xs
+                                                            transition-all
+                                                            duration-300
+                                                            hover:scale-105
+                                                        "
+                                                    >
+                                                        <Plus />Ajouter
+                                                    </button>
+
+                                                    {/* REMOVE */}
+                                                    <button
+                                                        onClick={() =>
+                                                            openModal(
+                                                                "remove",
+                                                                v,
+                                                            )
+                                                        }
+                                                        className="
+                                                            bg-red-600
+                                                            hover:bg-red-700
+                                                            text-white
+                                                            px-3
+                                                            py-2
+                                                            rounded-xl
+                                                            text-xs
+                                                            transition-all
+                                                            duration-300
+                                                            hover:scale-105
+                                                        "
+                                                    >
+                                                        <Minus /> Retirer
+                                                    </button>
+
+                                                    {/* INVENTORY */}
+                                                    <button
+                                                        onClick={() =>
+                                                            openModal(
+                                                                "adjust",
+                                                                v,
+                                                            )
+                                                        }
+                                                        className="
+                                                            bg-yellow-500
+                                                            hover:bg-yellow-600
+                                                            text-white
+                                                            px-3
+                                                            py-2
+                                                            rounded-xl
+                                                            text-xs
+                                                            transition-all
+                                                            duration-300
+                                                            hover:scale-105
+                                                        "
+                                                    >
+                                                        <Activity /> Inventaire
+                                                    </button>
+                                                    {/* demarcheur */}
+                                                    <button
+                                                        onClick={() => {
+                                                            setSelectedVariant(
+                                                                stock.variant,
+                                                            );
+
+                                                            setData({
+                                                                variant_id:
+                                                                    stock
+                                                                        .variant
+                                                                        .id,
+                                                                name: "",
+                                                                phone: "",
+                                                                quantity: "",
+                                                                expected_amount:
+                                                                    "",
+                                                                notes: "",
+                                                            });
+
+                                                            setShowAccessoryDemarchage(
+                                                                true,
+                                                            );
+                                                        }}
+                                                        className="
+        bg-orange-600
+        hover:bg-orange-700
+        text-white
+        px-4
+        py-2
+        rounded-xl
+    "
+                                                    >
+                                                        <UserStar /> Démarcheur
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    );
+                                })}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    {/* EMPTY */}
+                    {variants.length === 0 && (
+                        <div
+                            className="
+                                p-10
+                                text-center
+                                text-gray-500
+                                dark:text-gray-400
+                            "
+                        >
+                            <div className="text-5xl mb-3">📦</div>
+
+                            <p className="text-lg font-medium">
+                                Aucun stock trouvé
+                            </p>
+                        </div>
+                    )}
+                </div>
+
+                {/* MODAL */}
+                {modalOpen && selectedVariant && (
+                    <div
+                        className="
+                            fixed
+                            inset-0
+                            bg-black/50
+                            backdrop-blur-sm
+                            flex
+                            items-center
+                            justify-center
+                            z-50
+                            p-4
+                        "
+                    >
+                        <div
+                            className="
+                                bg-white
+                                dark:bg-gray-900
+                                border
+                                border-gray-200
+                                dark:border-gray-800
+                                rounded-3xl
+                                shadow-2xl
+                                w-full
+                                max-w-md
+                                p-6
+                                animate-in
+                                fade-in
+                                zoom-in
+                            "
+                        >
+                            {/* TITLE */}
+                            <h2
+                                className="
+                                    text-2xl
+                                    font-bold
+                                    text-gray-800
+                                    dark:text-white
+                                    mb-4
+                                "
+                            >
+                                {actionType === "add" && "➕ Ajouter stock"}
+
+                                {actionType === "remove" && "➖ Retirer stock"}
+
+                                {actionType === "adjust" && "📊 Inventaire"}
+                            </h2>
+
+                            {/* PRODUCT */}
+                            <div className="mb-4">
+                                <p
+                                    className="
+                                        text-lg
+                                        font-semibold
+                                        text-gray-800
+                                        dark:text-white
+                                    "
+                                >
+                                    {selectedVariant.product.brand}{" "}
+                                    {selectedVariant.model}
+                                </p>
+
+                                <p
+                                    className="
+                                        text-sm
+                                        text-gray-500
+                                        dark:text-gray-400
+                                        mt-1
+                                    "
+                                >
+                                    Stock actuel :{" "}
+                                    <span className="font-bold">
+                                        {selectedVariant.stock?.quantity || 0}
+                                    </span>
+                                </p>
+                            </div>
+
+                            {/* INPUT */}
+                            <input
+                                type="number"
+                                placeholder="Quantité"
+                                value={quantity}
+                                onChange={(e) => setQuantity(e.target.value)}
+                                className="
+                                    w-full
+                                    border
+                                    border-gray-300
+                                    dark:border-gray-700
+                                    bg-white
+                                    dark:bg-gray-800
+                                    dark:text-white
+                                    rounded-2xl
+                                    p-3
+                                    outline-none
+                                    focus:ring-2
+                                    focus:ring-blue-500
+                                    transition-all
+                                    duration-300
+                                "
+                            />
+
+                            {/* QUICK BUTTONS */}
+                            <div
+                                className="
+                                flex
+                                gap-2
+                                mt-3
+                            "
+                            >
+                                {[1, 5, 10, 20].map((n) => (
+                                    <button
+                                        key={n}
+                                        onClick={() => setQuantity(n)}
+                                        className="
+                                            bg-gray-100
+                                            dark:bg-gray-800
+                                            dark:text-white
+                                            hover:bg-gray-200
+                                            dark:hover:bg-gray-700
+                                            px-3
+                                            py-1
+                                            rounded-xl
+                                            text-sm
+                                            transition
+                                        "
+                                    >
+                                        +{n}
+                                    </button>
+                                ))}
+                            </div>
+
+                            {/* DIFFERENCE */}
+                            {actionType === "adjust" && quantity && (
+                                <div
+                                    className="
+                                        mt-4
+                                        bg-blue-50
+                                        dark:bg-blue-900/20
+                                        border
+                                        border-blue-200
+                                        dark:border-blue-800
+                                        rounded-2xl
+                                        p-3
+                                    "
+                                >
+                                    <p
+                                        className="
+                                            text-sm
+                                            text-blue-700
+                                            dark:text-blue-300
+                                        "
+                                    >
+                                        Différence :{" "}
+                                        <span className="font-bold">
+                                            {Number(quantity) -
+                                                (selectedVariant.stock
+                                                    ?.quantity || 0)}
+                                        </span>
+                                    </p>
+                                </div>
+                            )}
+
+                            {/* ACTIONS */}
+                            <div
+                                className="
+                                flex
+                                justify-end
+                                gap-3
+                                mt-6
+                            "
+                            >
+                                <button
+                                    onClick={closeModal}
+                                    className="
+                                        bg-gray-200
+                                        dark:bg-gray-700
+                                        dark:text-white
+                                        hover:bg-gray-300
+                                        dark:hover:bg-gray-600
+                                        px-4
+                                        py-2
+                                        rounded-2xl
+                                        transition
+                                    "
+                                >
+                                    Annuler
+                                </button>
+
+                                <button
+                                    onClick={submit}
+                                    className="
+                                        bg-blue-600
+                                        hover:bg-blue-700
+                                        text-white
+                                        px-5
+                                        py-2
+                                        rounded-2xl
+                                        shadow-sm
+                                        hover:shadow-lg
+                                        transition-all
+                                        duration-300
+                                        hover:scale-105
+                                    "
+                                >
+                                    Valider
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                )}
+            </div>
         </AuthenticatedLayout>
     );
 }

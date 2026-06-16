@@ -1,269 +1,103 @@
-// import { useState, useEffect } from "react";
-// import axios from "axios";
-// import { router } from "@inertiajs/react";
-// import { Html5Qrcode } from "html5-qrcode";
-
-// export default function Pos({variants = []}) {
-//     const [search, setSearch] = useState("");
-//     const [cart, setCart] = useState([]);
-//     const [phone, setPhone] = useState(null);
-//     const [client, setClient] = useState("");
-//     const [scanner, setScanner] = useState(null);
-
-//     // 🔥 RECHERCHE AUTOMATIQUE
-//     useEffect(() => {
-//         if (search.length > 15) {
-//             axios
-//                 .get("/phone/search", {
-//                     params: { search },
-//                 })
-//                 .then((res) => {
-//                     if (res.data) {
-//                         setPhone(res.data);
-//                     } else {
-//                         setPhone(null);
-//                     }
-//                 });
-//         }
-//     }, [search]);
-
-//     function handleSearch() {
-//         axios
-//             .get("/phone/search", {
-//                 params: { search },
-//             })
-//             .then((res) => {
-//                 if (res.data) {
-//                     setPhone(res.data);
-//                 } else {
-//                     setPhone(null);
-//                 }
-//             });
-//     }
-
-//     // 🔥 SCANNER CAMERA
-//     // 🔥 LANCER SCAN
-//     function startScan() {
-//         const html5QrCode = new Html5Qrcode("reader");
-//         //         const audio = new Audio('/beep.mp3')
-//         // audio.play()
-
-//         setScanner(html5QrCode);
-
-//         html5QrCode.start(
-//             { facingMode: "environment" },
-//             { fps: 10, qrbox: 250 },
-//             (decodedText) => {
-//                 setSearch(decodedText);
-//                 const audio = new Audio("/beep.mp3");
-//                 audio.play();
-//                 // arrêter après scan
-//                 html5QrCode.stop().then(() => {
-//                     setScanner(null);
-//                 });
-//             },
-//             (err) => {},
-//         );
-//     }
-
-//     // 🔥 STOP SCAN (manuel)
-//     function stopScan() {
-//         if (scanner) {
-//             scanner.stop();
-//             setScanner(null);
-//         }
-//     }
-
-//     // Ajouter au panier
-//     function addToCart() {
-//         if (phone) {
-//             setCart([...cart, phone]);
-//             setPhone(null);
-//             setSearch("");
-//         }
-//         if (cart.find((item) => item.id === phone.id)) {
-//             return;
-//         }
-//     }
-
-//     function addAccessory(variant) {
-//         const qty = prompt("Quantité");
-
-//         if (!qty) return;
-
-//         setCart([
-//             ...cart,
-//             {
-//                 variant_id: variant.id,
-//                 name: variant.product.brand + " " + variant.model,
-//                 sale_price: 2000, // à remplacer plus tard
-//                 quantity: Number(qty),
-//             },
-//         ]);
-//     }
-
-//     // Calcul total
-//     function total() {
-//         return cart.reduce(
-//             (sum, item) => sum + item.sale_price * (item.quantity || 1),
-//             0,
-//         );
-//     }
-
-//     // Vente
-//     function sell() {
-//         if (cart.length === 0) {
-//             alert("Panier vide");
-//             return;
-//         }
-//         router.post(
-//             "/sales",
-//             {
-//                 client_name: client,
-//                 items: cart,
-//                 total: total(),
-//             },
-//             {
-//                 onSuccess: () => {
-//                     // 🔥 reset propre
-//                     setCart([]);
-//                     setClient("");
-//                     setSearch("");
-//                     setPhone(null);
-//                 },
-//             },
-//         );
-//     }
-
-//     return (
-//         <div className="p-6">
-//             <button
-//                 onClick={startScan}
-//                 className="bg-green-500 text-white px-4 py-2"
-//             >
-//                 Scanner IMEI
-//             </button>
-
-//             <button
-//                 onClick={stopScan}
-//                 className="bg-red-500 text-white px-4 py-2 ml-2"
-//             >
-//                 Stop
-//             </button>
-
-//             <div id="reader" className="mt-4"></div>
-//             <h2 className="text-xl font-bold mb-4">POS Vente</h2>
-
-//             {/* Scanner */}
-//             <div id="reader" className="mb-4"></div>
-//             {scanner && <p>Scanner actif...</p>}
-
-//             {/* Input manuel */}
-//             <input
-//                 placeholder="Scan IMEI ou REF"
-//                 value={search}
-//                 onChange={(e) => {
-//                     setSearch(e.target.value);
-//                     setPhone(null);
-//                 }}
-//                 className="border p-2"
-//             />
-//             <button onClick={handleSearch}>Search</button>
-
-//             {variants.map((v) => (
-//                 <button onClick={() => addAccessory(v)}>
-//                     {v.product.brand} {v.model}
-//                 </button>
-//             ))}
-
-//             {/* Résultat */}
-//             {phone && phone.variant && phone.variant.product && (
-//                 <div className="border p-4 mt-4">
-//                     <p>
-//                         {phone.variant.product.brand} {phone.variant.model}
-//                     </p>
-
-//                     <p>IMEI: {phone.imei}</p>
-
-//                     <p>Prix: {phone.sale_price}</p>
-
-//                     <button
-//                         onClick={addToCart}
-//                         className="bg-green-500 text-white px-3 py-1 mt-2"
-//                     >
-//                         Ajouter au panier
-//                     </button>
-//                 </div>
-//             )}
-
-//             {search && !phone && (
-//                 <p className="text-red-500 mt-2">Téléphone non trouvé</p>
-//             )}
-
-//             {/* PANIER */}
-//             <h3 className="mt-6 font-bold">Panier</h3>
-
-//             {cart.map((item) => (
-//                 <div key={item.id}>
-//                     {item.variant.product.brand} {item.variant.model} -{" "}
-//                     {item.sale_price}
-//                 </div>
-//             ))}
-//             {cart.map((item) => (
-//                 <div key={item.id || item.variant_id}>
-//                     {item.name}
-//                     {item.quantity && ` x${item.quantity}`}- {item.sale_price}
-//                 </div>
-//             ))}
-
-//             <p className="mt-4 font-bold">Total: {total()}</p>
-
-//             <input
-//                 placeholder="Nom du client"
-//                 value={client}
-//                 onChange={(e) => setClient(e.target.value)}
-//                 className="border p-2 mt-2"
-//             />
-
-//             <button
-//                 onClick={sell}
-//                 className="bg-blue-500 text-white px-4 py-2 mt-4"
-//             >
-//                 Valider Vente
-//             </button>
-//         </div>
-//     );
-// }
-
 import { useState, useEffect } from "react";
 import axios from "axios";
 import { router } from "@inertiajs/react";
-import { Html5Qrcode } from "html5-qrcode";
+import { Html5Qrcode, Html5QrcodeSupportedFormats } from "html5-qrcode";
 import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout";
+import {
+    Users,
+    UserStar,
+    Package,
+    Package2,
+    PackagePlus,
+    Smartphone,
+    Boxes,
+    ShoppingCart,
+    Wrench,
+    Store,
+    BarChart3,
+    FileBarChart2Icon,
+    ClipboardList,
+    Shield,
+    Settings,
+    ChevronDown,
+    Truck,
+    Layers3,
+    BoxesIcon,
+    GitBranch,
+    Camera,
+    ScanLine,
+    History,
+    Award,
+    Trophy,
+    TriangleAlert,
+    Bookmark,
+    Building2,
+    BadgeCheck,
+    HardDrive,
+    BadgeCentIcon,
+    BadgeCent,
+    Clock3,
+    BadgeDollarSign,
+    LockKeyholeIcon,
+    PackageOpenIcon,
+    Plus,
+    Minus,
+    Activity,
+    Clock4,
+    SquareArrowUpRightIcon,
+    Headphones,
+    ShoppingBasket,
+    User,
+    CreditCard,
+    SquareCheck,
+    WalletIcon,
+} from "lucide-react";
 
-export default function Pos({ variants = [], saleId }) {
+export default function Pos({ variants = [], clients = [] }) {
+    /*
+    |--------------------------------------------------------------------------
+    | STATES
+    |--------------------------------------------------------------------------
+    */
+
     const [search, setSearch] = useState("");
     const [cart, setCart] = useState([]);
     const [phone, setPhone] = useState(null);
-    // const [client, setClient] = useState("");
+
     const [scanner, setScanner] = useState(null);
     const [scanning, setScanning] = useState(false);
+
     const [amountPaid, setAmountPaid] = useState("");
+
     const [clientName, setClientName] = useState("");
     const [clientPhone, setClientPhone] = useState("");
-    const [selectedClient, setSelectedClient] = useState(null);
-    const [clients, setClients] = useState([]);
 
-    // 🔍 AUTO SEARCH
+    const [selectedClient, setSelectedClient] = useState(null);
+
+    /*
+    |--------------------------------------------------------------------------
+    | 🔍 AUTO SEARCH
+    |--------------------------------------------------------------------------
+    */
+
     useEffect(() => {
         if (search.length < 5) return;
 
         axios
-            .get("/phone/search", { params: { search } })
-            .then((res) => setPhone(res.data || null));
+            .get("/phone/search", {
+                params: { search },
+            })
+            .then((res) => {
+                setPhone(res.data || null);
+            });
     }, [search]);
 
-    // 📷 START SCAN
+    /*
+    |--------------------------------------------------------------------------
+    |  START SCAN
+    |--------------------------------------------------------------------------
+    */
+
     function startScan() {
         if (scanning) return;
 
@@ -271,11 +105,22 @@ export default function Pos({ variants = [], saleId }) {
 
         setTimeout(() => {
             const html5QrCode = new Html5Qrcode("reader");
+
             setScanner(html5QrCode);
 
             html5QrCode.start(
                 { facingMode: "environment" },
-                { fps: 10, qrbox: 250 },
+                {
+                    fps: 10,
+                    qrbox: 250,
+                    formatsToSupport: [
+                        Html5QrcodeSupportedFormats.CODE_128,
+                        Html5QrcodeSupportedFormats.EAN_13,
+                        Html5QrcodeSupportedFormats.EAN_8,
+                        Html5QrcodeSupportedFormats.QR_CODE,
+                    ],
+                },
+
                 (decodedText) => {
                     setSearch(decodedText);
 
@@ -283,19 +128,41 @@ export default function Pos({ variants = [], saleId }) {
 
                     stopScan(html5QrCode);
                 },
+
+                (errorMessage) => {
+                    // ignore scan errors
+                },
             );
         }, 200);
     }
 
-    function stopScan(currentScanner = scanner) {
+    /*
+    |--------------------------------------------------------------------------
+    |  STOP SCAN
+    |--------------------------------------------------------------------------
+    */
+
+    async function stopScan(currentScanner = scanner) {
         if (!currentScanner) return;
 
-        currentScanner.stop().catch(() => {});
+        try {
+            await currentScanner.stop();
+            await currentScanner.clear();
+        } catch (error) {
+            console.log(error);
+        }
+
         setScanner(null);
         setScanning(false);
     }
 
-    // 🛒 ADD PHONE
+    /*
+    |--------------------------------------------------------------------------
+    |  ADD PHONE
+    |--------------------------------------------------------------------------
+    */
+    console.log(phone);
+
     function addToCart() {
         if (!phone) return;
 
@@ -312,30 +179,62 @@ export default function Pos({ variants = [], saleId }) {
                 id: phone.id,
                 imei: phone.imei,
                 name: phone.variant.product.brand + " " + phone.variant.model,
+
                 sale_price: phone.sale_price,
+                purchase_price: phone.purchase_price,
                 quantity: 1,
             },
         ]);
-        alert("Produit ajouté ✅");
 
         setPhone(null);
         setSearch("");
     }
 
-    // 📦 ACCESSOIRE
-    function addAccessory(variant) {
-        const qty = parseInt(prompt("Quantité"));
+    /*
+    |--------------------------------------------------------------------------
+    | 📦 ADD ACCESSORY
+    |--------------------------------------------------------------------------
+    */
+    const [accessorySearch, setAccessorySearch] = useState("");
+    const filteredAccessories =
+        accessorySearch.length >= 2
+            ? variants.filter((v) =>
+                  `${v.product?.brand || ""} ${v.model || ""}`
+                      .toLowerCase()
+                      .includes(accessorySearch.toLowerCase()),
+              )
+            : [];
+
+    const [accessoryQty, setAccessoryQty] = useState({});
+
+    function addAccessory(variant, qty) {
         if (!qty || qty <= 0) return;
+
+        const stock = variant.stock?.quantity || 0;
+
+        if (qty > stock) {
+            alert(`Stock insuffisant. Disponible : ${stock}`);
+            return;
+        }
 
         const existing = cart.find((item) => item.variant_id === variant.id);
 
         if (existing) {
-            const newCart = cart.map((item) =>
-                item.variant_id === variant.id
-                    ? { ...item, quantity: item.quantity + qty }
-                    : item,
+            const newQty = existing.quantity + qty;
+
+            if (newQty > stock) {
+                alert(`Stock insuffisant. Disponible : ${stock}`);
+                return;
+            }
+
+            setCart(
+                cart.map((item) =>
+                    item.variant_id === variant.id
+                        ? { ...item, quantity: newQty }
+                        : item,
+                ),
             );
-            setCart(newCart);
+
             return;
         }
 
@@ -345,21 +244,87 @@ export default function Pos({ variants = [], saleId }) {
                 type: "accessory",
                 variant_id: variant.id,
                 name: variant.product.brand + " " + variant.model,
-                sale_price: 2000,
+                sale_price: variant.sale_price,
                 quantity: qty,
+                stock,
             },
         ]);
     }
 
-    // 💰 TOTAL
+    /*
+    |--------------------------------------------------------------------------
+    | 💰 TOTAL
+    |--------------------------------------------------------------------------
+    */
+
     function total() {
         return cart.reduce(
             (sum, item) => sum + item.sale_price * item.quantity,
+
             0,
         );
     }
 
-    // 💸 SELL
+    /*
+    |--------------------------------------------------------------------------
+    | 🔻 REMAINING
+    |--------------------------------------------------------------------------
+    */
+
+    function remaining() {
+        return total() - (parseInt(amountPaid) || 0);
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | 💵 CHANGE
+    |--------------------------------------------------------------------------
+    */
+
+    function change() {
+        const diff = (parseInt(amountPaid) || 0) - total();
+
+        return diff > 0 ? diff : 0;
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | ❌ REMOVE ITEM
+    |--------------------------------------------------------------------------
+    */
+
+    function removeItem(index) {
+        setCart(cart.filter((_, i) => i !== index));
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | 🔄 UPDATE QTY
+    |--------------------------------------------------------------------------
+    */
+
+    function updateQty(index, qty) {
+        if (!qty || qty <= 0) return;
+
+        const item = cart[index];
+
+        if (qty > item.stock) {
+            alert(`Stock disponible : ${item.stock}`);
+            return;
+        }
+
+        const newCart = [...cart];
+        newCart[index].quantity = qty;
+
+        setCart(newCart);
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | 💸 SELL
+    |--------------------------------------------------------------------------
+    */
+
     function sell() {
         if (cart.length === 0) {
             alert("Panier vide");
@@ -373,253 +338,831 @@ export default function Pos({ variants = [], saleId }) {
 
         router.post(
             "/sales",
+
             {
                 items: cart,
-                total: total(),
-                paid: parseInt(amountPaid),
-                client_id: selectedClient, //  si existant
-                client_name: clientName, //  fallback
-                client_phone: clientPhone,
-                // paid: amountPaid,
-                remaining: remaining(),
-            },
-            {
-                onSuccess: () => {
-                    alert("Vente validée ✅");
 
+                total: total(),
+
+                paid: parseInt(amountPaid),
+
+                remaining: remaining(),
+
+                client_id: selectedClient,
+
+                client_name: clientName,
+
+                client_phone: clientPhone,
+            },
+
+            {
+                // onSuccess: (page) => {
+                //     setCart([]);
+                //     setSearch("");
+                //     setPhone(null);
+                //     setAmountPaid("");
+
+                //     window.open(`/sales/${saleId}/invoice`, "_blank");
+                // },
+                onSuccess: () => {
+                    alert("Vente envoyée à la caisse");
                     setCart([]);
-                    setClients("");
                     setSearch("");
                     setPhone(null);
                     setAmountPaid("");
                 },
-                onSuccess: (page) => {
-                    router.visit(`/invoices/${page.props.sale_id}`);
-                },
             },
         );
-        // window.open(`/sales/${saleId}/invoice`, "_blank");
     }
+    // console.log(variants);
+    // console.log("variants", variants);
 
-    function removeItem(index) {
-        setCart(cart.filter((_, i) => i !== index));
-    }
-    function updateQty(index, qty) {
-        if (qty <= 0) return;
-
-        const newCart = [...cart];
-        newCart[index].quantity = qty;
-
-        setCart(newCart);
-    }
-    function remaining() {
-        return total() - (parseInt(amountPaid) || 0);
-    }
-
-    function change() {
-        const diff = (parseInt(amountPaid) || 0) - total();
-        return diff > 0 ? diff : 0;
-    }
-    // console.log(phone);
     return (
         <AuthenticatedLayout>
-            <div className="p-6 space-y-4">
-                <h1 className="text-2xl font-bold">🛒 POS Vente</h1>
+            <div
+                className="
+                    transition-colors
+                    duration-300
+                    p-6
+                "
+            >
+                <div
+                    className="
+                        grid
+                        grid-cols-1
+                        xl:grid-cols-3
+                        gap-6
+                    "
+                >
+                    {/* LEFT */}
+                    <div className="xl:col-span-2 space-y-6">
+                        {/* HEADER */}
+                        <div>
+                            <h1
+                                className="
+                                    text-3xl
+                                    font-bold
+                                    text-gray-800
+                                    dark:text-white
+                                "
+                            >
+                                <ShoppingCart /> POS Vente
+                            </h1>
 
-                {/* SCANNER */}
-                <div className="space-x-2">
-                    <button
-                        onClick={startScan}
-                        className="bg-green-600 text-white px-4 py-2 rounded"
-                    >
-                        Scanner
-                    </button>
+                            <p
+                                className="
+                                    text-gray-500
+                                    dark:text-gray-400
+                                    mt-1
+                                "
+                            >
+                                Gestion rapide des ventes
+                            </p>
+                        </div>
 
-                    <button
-                        onClick={stopScan}
-                        className="bg-red-600 text-white px-4 py-2 rounded"
-                    >
-                        Stop
-                    </button>
-                </div>
-
-                {scanning && <div id="reader" className="mt-4"></div>}
-
-                {/* SEARCH */}
-                <input
-                    placeholder="IMEI ou référence"
-                    value={search}
-                    onChange={(e) => {
-                        setSearch(e.target.value);
-                        setPhone(null);
-                    }}
-                    className="border p-2 w-full"
-                />
-
-                {/* RESULT */}
-                {phone?.variant?.product ? (
-                    <div className="border p-4 bg-green-50">
-                        <p>
-                            {phone.variant.product.brand} {phone.variant.model}
-                        </p>
-                        <p>IMEI: {phone.imei}</p>
-                        <p>Prix: {phone.sale_price}</p>
-
-                        <button
-                            onClick={addToCart}
-                            className="bg-green-600 text-white px-3 py-1 mt-2"
-                        >
-                            Ajouter
-                        </button>
-                    </div>
-                ) : (
-                    <p className="text-red-500">
-                        Produit invalide (variant manquant)
-                    </p>
-                )}
-
-                {/* ACCESSOIRES */}
-                <div className="flex flex-wrap gap-2">
-                    {variants.map((v) => (
-                        <button
-                            key={v.id}
-                            onClick={() => addAccessory(v)}
-                            className="bg-gray-200 px-2 py-1 rounded"
-                        >
-                            {v.product.brand} {v.model}
-                        </button>
-                    ))}
-                </div>
-
-                {/* PANIER */}
-                <h3 className="font-bold text-lg mt-6">🧾 Panier</h3>
-
-                <div className="space-y-2">
-                    {cart.map((item, index) => (
+                        {/* SEARCH CARD */}
                         <div
-                            key={index}
-                            className="flex justify-between items-center border p-3 rounded"
+                            className="
+                                bg-white
+                                dark:bg-gray-900
+                                border
+                                border-gray-200
+                                dark:border-gray-800
+                                rounded-3xl
+                                shadow-sm
+                                p-6
+                            "
                         >
-                            <div>
-                                <p className="font-medium">{item.name}</p>
+                            <div
+                                className="
+                                flex
+                                flex-col
+                                md:flex-row
+                                gap-3
+                            "
+                            >
+                                <input
+                                    placeholder="🔍 IMEI ou référence"
+                                    value={search}
+                                    onChange={(e) => {
+                                        setSearch(e.target.value);
 
-                                {item.type === "accessory" && (
-                                    <input
-                                        type="number"
-                                        value={item.quantity}
-                                        onChange={(e) =>
-                                            updateQty(
-                                                index,
-                                                parseInt(e.target.value),
-                                            )
-                                        }
-                                        className="border w-16 mt-1 p-1"
-                                    />
-                                )}
+                                        setPhone(null);
+                                    }}
+                                    className="
+                                        flex-1
+                                        border
+                                        border-gray-300
+                                        dark:border-gray-700
+                                        bg-white
+                                        dark:bg-gray-800
+                                        dark:text-white
+                                        rounded-2xl
+                                        p-3
+                                        outline-none
+                                        focus:ring-2
+                                        focus:ring-blue-500
+                                    "
+                                />
+
+                                <button
+                                    onClick={startScan}
+                                    className="
+                                        bg-green-600
+                                        hover:bg-green-700
+                                        text-white
+                                        px-5
+                                        py-3
+                                        rounded-2xl
+                                        transition-all
+                                        duration-300
+                                        hover:scale-105
+                                    "
+                                >
+                                    <ScanLine /> Scanner
+                                </button>
                             </div>
 
-                            <div className="text-right">
-                                <p>{item.sale_price * item.quantity} FCFA</p>
-                                <p className="text-xl font-bold mt-4">
-                                    💰 Total : {total()} FCFA
+                            {/* SCANNER */}
+                            {scanning && (
+                                <div
+                                    className="
+                                        mt-4
+                                        rounded-2xl
+                                        overflow-hidden
+                                        border
+                                        border-gray-200
+                                        dark:border-gray-700
+                                    "
+                                >
+                                    <div id="reader"></div>
+
+                                    <button
+                                        type="button"
+                                        onClick={() => stopScan()}
+                                        className="
+        w-full
+        bg-red-600
+        text-white
+        py-3
+    "
+                                    >
+                                        Stop Scanner
+                                    </button>
+                                </div>
+                            )}
+
+                            {/* RESULT */}
+                            {phone?.variant?.product && (
+                                <div
+                                    className="
+                                        mt-6
+                                        border
+                                        border-green-200
+                                        dark:border-green-800
+                                        bg-green-50
+                                        dark:bg-green-900/20
+                                        rounded-3xl
+                                        p-5
+                                    "
+                                >
+                                    <div
+                                        className="
+                                        flex
+                                        justify-between
+                                        items-center
+                                    "
+                                    >
+                                        <div>
+                                            <h3
+                                                className="
+                                                    text-lg
+                                                    font-bold
+                                                    text-gray-800
+                                                    dark:text-white
+                                                "
+                                            >
+                                                {phone.variant.product.brand}{" "}
+                                                {phone.variant.model}
+                                            </h3>
+
+                                            <p
+                                                className="
+                                                    text-sm
+                                                    text-gray-500
+                                                    dark:text-gray-400
+                                                    mt-1
+                                                "
+                                            >
+                                                IMEI : {phone.imei}
+                                            </p>
+
+                                            <p
+                                                className="
+                                                    text-green-600
+                                                    dark:text-green-400
+                                                    font-bold
+                                                    mt-2
+                                                "
+                                            >
+                                                {phone.sale_price} FCFA
+                                            </p>
+                                        </div>
+
+                                        <button
+                                            onClick={addToCart}
+                                            className="
+                                                bg-green-600
+                                                hover:bg-green-700
+                                                text-white
+                                                px-5
+                                                py-3
+                                                rounded-2xl
+                                                transition-all
+                                                duration-300
+                                                hover:scale-105
+                                            "
+                                        >
+                                            Ajouter
+                                        </button>
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+
+                        {/* ACCESSORIES */}
+
+                        <div
+                            className="
+        bg-white
+        dark:bg-gray-900
+        border
+        border-gray-200
+        dark:border-gray-800
+        rounded-3xl
+        shadow-sm
+        p-6
+    "
+                        >
+                            <h3
+                                className="
+            text-xl
+            font-bold
+            text-gray-800
+            dark:text-white
+            mb-4
+        "
+                            >
+                                <Headphones /> Accessoires
+                            </h3>
+
+                            <input
+                                type="text"
+                                placeholder="🔍 Rechercher un accessoire..."
+                                value={accessorySearch}
+                                onChange={(e) =>
+                                    setAccessorySearch(e.target.value)
+                                }
+                                className="
+            w-full
+            border
+            border-gray-300
+            dark:border-gray-700
+            bg-white
+            dark:bg-gray-800
+            dark:text-white
+            rounded-2xl
+            p-3
+            mb-4
+        "
+                            />
+
+                            <div className="space-y-2 max-h-72 overflow-y-auto">
+                                {filteredAccessories.map((v) => (
+                                    <div
+                                        key={v.id}
+                                        className="
+                    flex
+                    justify-between
+                    items-center
+                    border
+                    border-gray-200
+                    dark:border-gray-700
+                    rounded-2xl
+                    p-3
+                "
+                                    >
+                                        <div>
+                                            <p
+                                                className="
+                            font-semibold
+                            text-gray-800
+                            dark:text-white
+                        "
+                                            >
+                                                {v.product.brand} {v.model}
+                                            </p>
+
+                                            <div className="flex items-center gap-2">
+                                                <button
+                                                    type="button"
+                                                    onClick={() =>
+                                                        setAccessoryQty(
+                                                            (prev) => ({
+                                                                ...prev,
+                                                                [v.id]: Math.max(
+                                                                    1,
+                                                                    (prev[
+                                                                        v.id
+                                                                    ] || 1) - 1,
+                                                                ),
+                                                            }),
+                                                        )
+                                                    }
+                                                    className="w-8 h-8 rounded-lg bg-gray-200"
+                                                >
+                                                    -
+                                                </button>
+
+                                                <span>
+                                                    {accessoryQty[v.id] || 1}
+                                                </span>
+
+                                                <button
+                                                    type="button"
+                                                    onClick={() =>
+                                                        setAccessoryQty(
+                                                            (prev) => ({
+                                                                ...prev,
+                                                                [v.id]:
+                                                                    (prev[
+                                                                        v.id
+                                                                    ] || 1) + 1,
+                                                            }),
+                                                        )
+                                                    }
+                                                    className="w-8 h-8 rounded-lg bg-gray-200"
+                                                >
+                                                    +
+                                                </button>
+                                            </div>
+
+                                            <p
+                                                className="
+                            text-xs
+                            text-gray-500
+                            dark:text-gray-400
+                        "
+                                            >
+                                                Stock :{v.stock?.quantity || 0}
+                                            </p>
+                                        </div>
+
+                                        <button
+                                            onClick={() =>
+                                                addAccessory(
+                                                    v,
+                                                    accessoryQty[v.id] || 1,
+                                                )
+                                            }
+                                            className="                        bg-blue-600
+                        hover:bg-blue-700
+                        text-white
+                        px-4
+                        py-2
+                        rounded-xl
+                        text-sm"
+                                        >
+                                            Ajouter
+                                        </button>
+                                    </div>
+                                ))}
+
+                                {filteredAccessories.length === 0 && (
+                                    <div
+                                        className="
+                    text-center
+                    text-gray-500
+                    py-6
+                "
+                                    >
+                                        Aucun accessoire recherché
+                                    </div>
+                                )}
+                                <p className="text-xs text-gray-500 mb-2">
+                                    {filteredAccessories.length} résultat(s)
                                 </p>
-                                <div className="mt-6 border p-4 rounded bg-gray-50">
-                                    <h3 className="font-bold text-lg mb-2">
-                                        💳 Paiement
-                                    </h3>
+                            </div>
+                        </div>
+                    </div>
 
-                                    <input
-                                        type="number"
-                                        placeholder="Montant payé"
-                                        value={amountPaid}
-                                        onChange={(e) =>
-                                            setAmountPaid(e.target.value)
+                    {/* RIGHT */}
+                    <div className="space-y-6">
+                        {/* CART */}
+                        <div
+                            className="
+                                bg-white
+                                dark:bg-gray-900
+                                border
+                                border-gray-200
+                                dark:border-gray-800
+                                rounded-3xl
+                                shadow-sm
+                                p-6
+                            "
+                        >
+                            <h3
+                                className="
+                                    text-xl
+                                    font-bold
+                                    text-gray-800
+                                    dark:text-white
+                                    mb-5
+                                "
+                            >
+                                <ShoppingBasket /> Panier
+                            </h3>
+
+                            <div className="space-y-3">
+                                {cart.map((item, index) => (
+                                    <div
+                                        key={index}
+                                        className="
+                                                border
+                                                border-gray-200
+                                                dark:border-gray-700
+                                                rounded-2xl
+                                                p-4
+                                            "
+                                    >
+                                        <div
+                                            className="
+                                                flex
+                                                justify-between
+                                                gap-4
+                                            "
+                                        >
+                                            <div>
+                                                <p
+                                                    className="
+                                                            font-semibold
+                                                            text-gray-800
+                                                            dark:text-white
+                                                        "
+                                                >
+                                                    {item.name}
+                                                </p>
+
+                                                {item.type === "phone" && (
+                                                    <p
+                                                        className="
+                                                                text-xs
+                                                                text-gray-500
+                                                                dark:text-gray-400
+                                                                mt-1
+                                                            "
+                                                    >
+                                                        IMEI : {item.imei}
+                                                    </p>
+                                                )}
+
+                                                {item.type === "accessory" && (
+                                                    <input
+                                                        type="number"
+                                                        value={item.quantity}
+                                                        onChange={(e) =>
+                                                            updateQty(
+                                                                index,
+                                                                parseInt(
+                                                                    e.target
+                                                                        .value,
+                                                                ),
+                                                            )
+                                                        }
+                                                        className="
+                                                                mt-2
+                                                                w-20
+                                                                border
+                                                                border-gray-300
+                                                                dark:border-gray-700
+                                                                bg-white
+                                                                dark:bg-gray-800
+                                                                dark:text-white
+                                                                rounded-xl
+                                                                p-2
+                                                            "
+                                                    />
+                                                )}
+                                            </div>
+
+                                            <div className="text-right">
+                                                <p
+                                                    className="
+                                                            font-bold
+                                                            text-gray-800
+                                                            dark:text-white
+                                                        "
+                                                >
+                                                    {item.sale_price *
+                                                        item.quantity}{" "}
+                                                    FCFA
+                                                </p>
+
+                                                <button
+                                                    onClick={() =>
+                                                        removeItem(index)
+                                                    }
+                                                    className="
+                                                            text-red-500
+                                                            text-sm
+                                                            mt-2
+                                                        "
+                                                >
+                                                    Supprimer
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+
+                            {/* TOTAL */}
+                            <div
+                                className="
+                                    mt-6
+                                    bg-blue-50
+                                    dark:bg-blue-900/20
+                                    border
+                                    border-blue-200
+                                    dark:border-blue-800
+                                    rounded-3xl
+                                    p-5
+                                "
+                            >
+                                <div
+                                    className="
+                                    flex
+                                    justify-between
+                                    items-center
+                                "
+                                >
+                                    <p
+                                        className="
+                                            text-lg
+                                            font-semibold
+                                            text-gray-800
+                                            dark:text-white
+                                        "
+                                    >
+                                        Total
+                                    </p>
+
+                                    <p
+                                        className="
+                                            text-2xl
+                                            font-bold
+                                            text-blue-600
+                                            dark:text-blue-400
+                                        "
+                                    >
+                                        {total()} FCFA
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* CLIENT */}
+                        <div
+                            className="
+                                bg-white
+                                dark:bg-gray-900
+                                border
+                                border-gray-200
+                                dark:border-gray-800
+                                rounded-3xl
+                                shadow-sm
+                                p-6
+                            "
+                        >
+                            <h3
+                                className="
+                                    text-xl
+                                    font-bold
+                                    text-gray-800
+                                    dark:text-white
+                                    mb-5
+                                "
+                            >
+                                <User /> Client
+                            </h3>
+
+                            <div className="space-y-4">
+                                {/* SELECT CLIENT */}
+                                <select
+                                    onChange={(e) => {
+                                        const client = clients.find(
+                                            (c) => c.id == e.target.value,
+                                        );
+
+                                        if (client) {
+                                            setSelectedClient(client.id);
+
+                                            setClientName(client.name);
+
+                                            setClientPhone(client.phone);
                                         }
-                                        className="border p-2 w-full"
-                                    />
+                                    }}
+                                    className="
+                                        w-full
+                                        border
+                                        border-gray-300
+                                        dark:border-gray-700
+                                        bg-white
+                                        dark:bg-gray-800
+                                        dark:text-white
+                                        rounded-2xl
+                                        p-3
+                                    "
+                                >
+                                    <option value="">Client existant</option>
 
-                                    <p className="mt-2">
-                                        🔻 Reste :{" "}
-                                        <span
-                                            className={
+                                    {clients.map((c) => (
+                                        <option key={c.id} value={c.id}>
+                                            {c.name} ({c.phone})
+                                        </option>
+                                    ))}
+                                </select>
+
+                                {/* NAME */}
+                                <input
+                                    placeholder="Nom client"
+                                    value={clientName}
+                                    onChange={(e) => {
+                                        setClientName(e.target.value);
+
+                                        setSelectedClient(null);
+                                    }}
+                                    className="
+                                        w-full
+                                        border
+                                        border-gray-300
+                                        dark:border-gray-700
+                                        bg-white
+                                        dark:bg-gray-800
+                                        dark:text-white
+                                        rounded-2xl
+                                        p-3
+                                    "
+                                />
+
+                                {/* PHONE */}
+                                <input
+                                    placeholder="Téléphone client"
+                                    value={clientPhone}
+                                    onChange={(e) => {
+                                        setClientPhone(e.target.value);
+
+                                        setSelectedClient(null);
+                                    }}
+                                    className="
+                                        w-full
+                                        border
+                                        border-gray-300
+                                        dark:border-gray-700
+                                        bg-white
+                                        dark:bg-gray-800
+                                        dark:text-white
+                                        rounded-2xl
+                                        p-3
+                                    "
+                                />
+                            </div>
+                        </div>
+
+                        {/* PAYMENT */}
+                        <div
+                            className="
+                                bg-white
+                                dark:bg-gray-900
+                                border
+                                border-gray-200
+                                dark:border-gray-800
+                                rounded-3xl
+                                shadow-sm
+                                p-6
+                            "
+                        >
+                            <h3
+                                className="
+                                    text-xl
+                                    font-bold
+                                    text-gray-800
+                                    dark:text-white
+                                    mb-5
+                                "
+                            >
+                                <CreditCard /> Paiement
+                            </h3>
+
+                            <input
+                                type="number"
+                                placeholder="Montant payé"
+                                value={amountPaid}
+                                onChange={(e) => setAmountPaid(e.target.value)}
+                                className="
+                                    w-full
+                                    border
+                                    border-gray-300
+                                    dark:border-gray-700
+                                    bg-white
+                                    dark:bg-gray-800
+                                    dark:text-white
+                                    rounded-2xl
+                                    p-3
+                                "
+                            />
+
+                            {/* STATS */}
+                            <div className="mt-5 space-y-3">
+                                <div
+                                    className="
+                                    flex
+                                    justify-between
+                                "
+                                >
+                                    <p
+                                        className="
+                                            text-gray-500
+                                            dark:text-gray-400
+                                        "
+                                    >
+                                        <WalletIcon /> Reste
+                                    </p>
+
+                                    <p
+                                        className={`
+                                            font-bold
+                                            ${
                                                 remaining() > 0
                                                     ? "text-red-500"
                                                     : "text-green-600"
                                             }
-                                        >
-                                            {remaining()} FCFA
-                                        </span>
-                                    </p>
-
-                                    <p>
-                                        💰 Monnaie :{" "}
-                                        <span className="font-bold text-green-600">
-                                            {change()} FCFA
-                                        </span>
+                                        `}
+                                    >
+                                        {remaining()} FCFA
                                     </p>
                                 </div>
 
-                                <button
-                                    onClick={() => removeItem(index)}
-                                    className="text-red-500 text-sm"
+                                <div
+                                    className="
+                                    flex
+                                    justify-between
+                                "
                                 >
-                                    Supprimer
-                                </button>
+                                    <p
+                                        className="
+                                            text-gray-500
+                                            dark:text-gray-400
+                                        "
+                                    >
+                                        <BadgeCentIcon /> Monnaie
+                                    </p>
+
+                                    <p
+                                        className="
+                                            font-bold
+                                            text-green-600
+                                        "
+                                    >
+                                        {change()} FCFA
+                                    </p>
+                                </div>
                             </div>
+
+                            {/* BUTTON */}
+                            <button
+                                onClick={sell}
+                                className="
+                                    w-full
+                                    mt-6
+                                    bg-blue-600
+                                    hover:bg-blue-700
+                                    text-white
+                                    py-4
+                                    rounded-2xl
+                                    text-lg
+                                    font-semibold
+                                    shadow-sm
+                                    hover:shadow-lg
+                                    transition-all
+                                    duration-300
+                                    hover:scale-[1.01]
+                                "
+                            >
+                                <SquareCheck /> Valider Vente
+                            </button>
                         </div>
-                    ))}
-                    <p className="font-bold">Total: {total()}</p>
-
-                    <div>
-                        <input
-                            placeholder="Nom client"
-                            value={clientName}
-                            onChange={(e) => {
-                                setClientName(e.target.value);
-                                setSelectedClient(null); // 🔥 important
-                            }}
-                            className="border p-2 w-full mt-2"
-                        />
-
-                        <input
-                            placeholder="Téléphone"
-                            value={clientPhone}
-                            onChange={(e) => {
-                                setClientPhone(e.target.value);
-                                setSelectedClient(null);
-                            }}
-                            className="border p-2 w-full mt-2"
-                        />
-                        <select
-                            onChange={(e) => {
-                                const client = clients.find(
-                                    (c) => c.id == e.target.value,
-                                );
-
-                                if (client) {
-                                    setSelectedClient(client.id);
-                                    setClientName(client.name);
-                                    setClientPhone(client.phone);
-                                }
-                            }}
-                            className="border p-2 w-full mt-2"
-                        >
-                            <option value="">Client existant</option>
-
-                            {clients.map((c) => (
-                                <option key={c.id} value={c.id}>
-                                    {c.name} ({c.phone})
-                                </option>
-                            ))}
-                        </select>
                     </div>
-
-                    <button
-                        onClick={sell}
-                        className="bg-blue-600 text-white px-4 py-2 w-full"
-                    >
-                        Valider Vente
-                    </button>
                 </div>
             </div>
         </AuthenticatedLayout>

@@ -9,7 +9,10 @@ class SaleItem extends Model
     protected $fillable = [
         'sale_id',
         'phone_id',
-        'price'
+        'variant_id',
+        'quantity',
+        'price',
+        'purchase_price',
     ];
     public function phone()
     {
@@ -19,5 +22,9 @@ class SaleItem extends Model
     public function variant()
     {
         return $this->belongsTo(ProductVariant::class);
+    }
+    public function sale()
+    {
+        return $this->belongsTo(Sale::class);
     }
 }

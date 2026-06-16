@@ -3,6 +3,7 @@
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\DB;
 
 return new class extends Migration
 {
@@ -11,12 +12,16 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('sale_items', function (Blueprint $table) {
-
-            $table->foreignId('variant_id')
-                ->nullable()
-                ->constrained('product_variants')
-                ->cascadeOnDelete();
+        Schema::table('phones', function (Blueprint $table) {
+            DB::statement("
+        ALTER TABLE phones
+        MODIFY status ENUM(
+            'in_stock',
+            'sold',
+            'reserved',
+            'repair'
+        ) DEFAULT 'in_stock'
+    ");
         });
     }
 

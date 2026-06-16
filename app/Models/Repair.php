@@ -8,13 +8,22 @@ use App\Scopes\ShopScope;
 class Repair extends Model
 {
     protected $fillable = [
+
+        'phone_id',
+
+        'type',
+
         'client_name',
         'phone_number',
+
+        'shop_id',
+
         'device',
         'problem',
+
         'price',
+
         'status',
-        'shop_id'
     ];
 
     public function shop()
@@ -25,5 +34,12 @@ class Repair extends Model
     protected static function booted()
     {
         static::addGlobalScope(new ShopScope);
+    }
+
+    public function phone()
+    {
+        return $this->belongsTo(
+            Phone::class
+        );
     }
 }

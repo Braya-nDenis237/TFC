@@ -15,7 +15,8 @@ class Phone extends Model
         'purchase_price',
         'sale_price',
         'status',
-        'shop_id'
+        'shop_id',
+        'arrival_id'
     ];
 
     public function variant()
@@ -31,5 +32,36 @@ class Phone extends Model
     protected static function booted()
     {
         static::addGlobalScope(new ShopScope);
+    }
+
+    public function arrival()
+    {
+        return $this->belongsTo(
+            Arrival::class
+        );
+    }
+
+    public function movements()
+    {
+        return $this->hasMany(PhoneMovement::class);
+    }
+
+    public function demarchages()
+    {
+        return $this->hasMany(Demarchage::class);
+    }
+
+    public function saleItem()
+    {
+        return $this->hasOne(
+            SaleItem::class
+        );
+    }
+
+    public function repairs()
+    {
+        return $this->hasMany(
+            Repair::class
+        );
     }
 }

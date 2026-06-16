@@ -31,12 +31,12 @@ class Product extends Model
 
     protected static function booted()
     {
+        if (app()->runningInConsole()) {
+            return;
+        }
+
         static::addGlobalScope('shop', function ($query) {
             $query->where('shop_id', activeShopId());
         });
     }
-    // protected static function booted()
-    // {
-    //     static::addGlobalScope(new ShopScope);
-    // }
 }

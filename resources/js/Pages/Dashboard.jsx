@@ -1,175 +1,27 @@
-// import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout";
-// import { Head, Link, router } from "@inertiajs/react";
-// import { usePage } from "@inertiajs/react";
-
-// export default function Dashboard({ shops = [], activeShop, stats, roles = [] }) {
-//     const { auth } = usePage().props;
-//     const modules = [
-//         { name: "Utilisateurs", link: "/users" },
-//         { name: "Produits", link: "/products" },
-//         { name: "Telephones", link: "/phones" },
-//         { name: "Produits Variants", link: "/variants" },
-//         { name: "Stock", link: "/stock" },
-//         { name: "Ventes (POS)", link: "/pos" },
-//         // { name: "Clients", link: "/clients" },
-//         { name: "Réparations", link: "/repairs" },
-//         { name: "Boutiques", link: "/shops" },
-//         { name: "Rapports", link: "/reports" },
-//         { name: "Catégories", link: "/categories" },
-//         { name: "Historique ventes", link: "/sales" },
-//         { name: "Statistiques", link: "/stats" },
-//         { name: "Dashboard Stock", link: "/stock/dashboard" },
-//         { name: "Logs", link: "/logs" },
-//     ];
-
-//     function switchShop(id) {
-//         router.post(
-//             "/switch-shop",
-//             {
-//                 shop_id: id,
-//             },
-//             {
-//                 onSuccess: () => {
-//                     router.reload(); // recharge les données
-//                 },
-//             },
-//         );
-//     }
-//     // console.log(shops);
-//     const isAdmin = roles.includes("admin");
-//     const isCaissiere = roles.includes("caissiere");
-//     const isVendeur = roles.includes("vendeur");
-//     const isMagasinier = roles.includes("magasinier");
-//     const isTechnicien = roles.includes("technicien");
-
-//     return (
-//         <AuthenticatedLayout
-//             header={
-//                 <h2 className="text-xl font-semibold leading-tight text-gray-800">
-//                     Dashboard
-//                 </h2>
-//             }
-//         >
-//             <Head title="Dashboard" />
-//             <p>Connecté en tant que : {roles.join(", ")}</p>
-//             {auth.user.role === "admin" && (
-//                 <>
-//                     <select onChange={(e) => switchShop(e.target.value)}>
-//                         {shops?.map((shop) => (
-//                             <option key={shop.id} value={shop.id}>
-//                                 {shop.name}
-//                             </option>
-//                         ))}
-//                     </select>
-//                     <button
-//                         onClick={() =>
-//                             router.post(
-//                                 "/switch-back",
-//                                 {},
-//                                 {
-//                                     onSuccess: () => router.reload(),
-//                                 },
-//                             )
-//                         }
-//                         className="bg-gray-500 text-white px-2 py-1 ml-2"
-//                     >
-//                         Revenir à ma boutique
-//                     </button>
-//                 </>
-//             )}
-
-//             {/* <select
-//                 onChange={(e) =>
-//                     router.post("/switch-shop", { shop_id: e.target.value })
-//                 }
-//             ></select> */}
-//             <div className="bg-blue-100 p-3 rounded mb-4">
-//                 <span className="font-semibold">🏪 Boutique actuelle :</span>
-
-//                 <span className="ml-2 text-blue-700 font-bold">
-//                     {activeShop?.name || "Aucune"}
-//                 </span>
-//             </div>
-//             <p>💰 CA aujourd’hui : {stats.salesToday || 0}</p>
-//             <p>🔧 Réparations aujourd’hui : {stats.repairsToday || 0}</p>
-
-//             <div className="py-12">
-//                 <div className="mx-auto max-w-7xl sm:px-6 lg:px-8">
-//                     <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-//                         {modules.map((module, index) => (
-//                             <Link
-//                                 key={index}
-//                                 href={module.link}
-//                                 className="bg-white shadow-sm rounded-lg p-6 hover:bg-gray-100 transition"
-//                             >
-//                                 <h3 className="text-lg font-semibold text-gray-800">
-//                                     {module.name}
-//                                 </h3>
-//                             </Link>
-//                         ))}
-//                     </div>
-//                 </div>
-//             </div>
-//         </AuthenticatedLayout>
-//     );
-// }
-
 import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout";
-import { Head, Link, router, usePage } from "@inertiajs/react";
+import { Head, router, usePage } from "@inertiajs/react";
+import StatCard from "@/Components/StatCard";
+
+import {
+    DollarSign,
+    Wrench,
+    Package,
+    Store,
+    ShieldCheck,
+    ShoppingCart,
+    Smartphone,
+    Truck,
+} from "lucide-react";
+import { Clock3, Users, CheckCircle } from "lucide-react";
 
 export default function Dashboard({ shops = [], activeShop, stats, roles }) {
     const { auth } = usePage().props;
+    const permissions = usePage().props.auth.permissions || [];
+    const can = (permission) => permissions.includes(permission);
+    const user = auth.user;
 
-    // 🎯 ROLES
+    // ROLES
     const isAdmin = roles.includes("admin");
-    const isCaissiere = roles.includes("caissiere");
-    const isVendeur = roles.includes("vendeur");
-    const isMagasinier = roles.includes("magasinier");
-    const isTechnicien = roles.includes("technicien");
-
-    // 🎯 MODULES PAR ROLE
-    const modules = [
-        isAdmin && { name: "👤 Utilisateurs", link: "/users" },
-        { name: "📦 Produits", link: "/products" },
-        { name: "📱 Téléphones", link: "/phones" },
-
-        (isAdmin || isMagasinier) && { name: "📊 Stock", link: "/stock" },
-        (isAdmin || isMagasinier) && {
-            name: "📉 Dashboard Stock",
-            link: "/stock/dashboard",
-        },
-        (isAdmin || isMagasinier) && {
-            name: "Produits Variants",
-            link: "/variants",
-        },
-        (isAdmin || isMagasinier) && {
-            name: "Catégories",
-            link: "/categories",
-        },
-        ,
-        (isAdmin || isCaissiere || isVendeur) && {
-            name: "💰 POS",
-            link: "/pos",
-        },
-        (isAdmin) && {
-            name: "🧾 Vendeurs",
-            link: "/leaderboard",
-        },
-        (isAdmin || isCaissiere) && {
-            name: "🧾 Ventes",
-            link: "/invoices",
-        },
-
-        (isAdmin || isTechnicien) && {
-            name: "🛠 Réparations",
-            link: "/repairs",
-        },
-
-        isAdmin && { name: "🏪 Boutiques", link: "/shops" },
-        isAdmin && { name: "📊 Rapports", link: "/reports" },
-        isAdmin && { name: "📈 Statistiques", link: "/stats" },
-        isAdmin && { name: "📜 Logs", link: "/logs" },
-    ].filter(Boolean);
 
     function switchShop(id) {
         router.post(
@@ -179,105 +31,461 @@ export default function Dashboard({ shops = [], activeShop, stats, roles }) {
         );
     }
 
-    // console.log(shops);
-    // console.log(usePage().props);
-
     return (
         <AuthenticatedLayout
             header={
-                <h2 className="text-2xl font-bold text-gray-800">Dashboard</h2>
+                <h2 className="text-2xl font-bold text-gray-800 dark:text-white">
+                    Dashboard
+                </h2>
             }
         >
             <Head title="Dashboard" />
 
-            {/* 🎯 HEADER */}
-            <div className="p-6 space-y-4">
-                <div className="flex justify-between items-center">
-                    <p className="text-gray-600">
-                        Connecté en tant que :{" "}
-                        <span className="font-bold text-blue-600">
-                            {roles.join(", ")}
-                        </span>
-                    </p>
+            <div
+                className="
+                overflow-y-auto
+            "
+            >
+                {/* 🎯 HEADER */}
+                <div className="p-6 space-y-6">
+                    {/* TOP HEADER */}
+                    <div
+                        className="
+        bg-gradient-to-r
+        from-blue-600
+        to-indigo-700
+        rounded-3xl
+        p-8
+        text-white
+        shadow-lg
+    "
+                    >
+                        <div className="flex flex-col lg:flex-row justify-between gap-6">
+                            <div>
+                                <h1 className="text-4xl font-bold">
+                                    Bonjour {user.name} 👋
+                                </h1>
 
-                    {isAdmin && (
-                        <div className="flex items-center gap-2">
-                            <select
-                                onChange={(e) => switchShop(e.target.value)}
-                                className="border rounded px-2 py-1"
-                            >
-                                {shops.map((shop) => (
-                                    <option key={shop.id} value={shop.id}>
-                                        {shop.name}
-                                    </option>
-                                ))}
-                            </select>
+                                <div className="flex items-center gap-2 mt-3">
+                                    <ShieldCheck size={18} />
+                                    <span>{roles.join(", ")}</span>
+                                </div>
 
-                            <button
-                                onClick={() =>
-                                    router.post(
-                                        "/switch-back",
-                                        {},
-                                        {
-                                            onSuccess: () => router.reload(),
-                                        },
-                                    )
-                                }
-                                className="bg-gray-600 text-white px-3 py-1 rounded"
-                            >
-                                Revenir
-                            </button>
+                                <div className="flex items-center gap-2 mt-2">
+                                    <Store size={18} />
+                                    <span>
+                                        Boutique active :{" "}
+                                        {activeShop?.name || "Aucune"}
+                                    </span>
+                                </div>
+                            </div>
+
+                            {isAdmin && (
+                                <div>
+                                    <select
+                                        value={activeShop?.id || ""}
+                                        onChange={(e) =>
+                                            switchShop(e.target.value)
+                                        }
+                                        className="
+                        bg-white/20
+                        backdrop-blur
+                        border
+                        border-white/20
+                        rounded-2xl
+                        px-4
+                        py-3
+                        text-white
+                        min-w-[250px]
+                    "
+                                    >
+                                        <option value="" className="text-black">
+                                            Sélectionner une boutique
+                                        </option>
+
+                                        {shops.map((shop) => (
+                                            <option
+                                                key={shop.id}
+                                                value={shop.id}
+                                                className="text-black"
+                                            >
+                                                {shop.name}
+                                            </option>
+                                        ))}
+                                    </select>
+                                </div>
+                            )}
                         </div>
-                    )}
-                </div>
-
-                {/* 🏪 BOUTIQUE */}
-                <div className="bg-blue-100 p-4 rounded-lg shadow">
-                    <p className="text-sm text-gray-600">Boutique active</p>
-                    <p className="text-xl font-bold text-blue-700">
-                        {activeShop?.name || "Aucune"}
-                    </p>
-                </div>
-
-                {/* 📊 STATS */}
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <div className="bg-green-100 p-4 rounded shadow">
-                        <p className="text-sm">💰 Ventes aujourd’hui</p>
-                        <p className="text-xl font-bold">
-                            {stats.salesToday || 0}
-                        </p>
                     </div>
 
-                    <div className="bg-yellow-100 p-4 rounded shadow">
-                        <p className="text-sm">🔧 Réparations</p>
-                        <p className="text-xl font-bold">
-                            {stats.repairsToday || 0}
-                        </p>
-                    </div>
-
-                    <div className="bg-red-100 p-4 rounded shadow">
-                        <p className="text-sm">⚠️ Stock faible</p>
-                        <p className="text-xl font-bold">
-                            {stats.lowStock || 0}
-                        </p>
-                    </div>
-                </div>
-            </div>
-
-            {/* 📦 MODULES */}
-            <div className="px-6 pb-10">
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
-                    {modules.map((module, index) => (
-                        <Link
-                            key={index}
-                            href={module.link}
-                            className="bg-white shadow-md rounded-xl p-6 hover:scale-105 hover:bg-gray-50 transition"
+                    {/* 🏪 ACTIVE SHOP */}
+                    {/* <div
+                        className="
+                        bg-white
+                        dark:bg-gray-900
+                        border
+                        border-gray-200
+                        dark:border-gray-800
+                        p-6
+                        rounded-2xl
+                        shadow-sm
+                        transition
+                    "
+                    >
+                        <p
+                            className="
+                            text-sm
+                            text-gray-500
+                            dark:text-gray-400
+                            transition
+                        "
                         >
-                            <h3 className="text-lg font-semibold text-gray-800">
-                                {module.name}
-                            </h3>
-                        </Link>
-                    ))}
+                            Boutique active
+                        </p>
+
+                        <p
+                            className="
+                            text-2xl
+                            font-bold
+                            text-blue-600
+                            dark:text-blue-400
+                            mt-2
+                            transition
+                        "
+                        >
+                            {activeShop?.name || "Aucune"}
+                        </p>
+                    </div> */}
+
+                    {/* 📊 STATS */}
+
+                    <div
+                        className="
+    bg-gradient-to-r
+    from-green-600
+    to-emerald-700
+    rounded-3xl
+    p-8
+    text-white
+"
+                    >
+                        <h2 className="text-2xl font-bold">
+                            Performance du jour
+                        </h2>
+
+                        <div className="grid md:grid-cols-5 gap-6 mt-6">
+                            <div>
+                                <p className="opacity-80">Chiffre d'affaires</p>
+
+                                <h3 className="text-3xl font-bold">
+                                    {Number(stats.salesToday).toLocaleString()}{" "}
+                                    FCFA
+                                </h3>
+                            </div>
+
+                            <div>
+                                <p className="opacity-80">Ventes</p>
+
+                                <h3 className="text-3xl font-bold">
+                                    {stats.salesTodayCount}
+                                </h3>
+                            </div>
+
+                            <div>
+                                <p className="opacity-80">Ticket moyen</p>
+
+                                <h3 className="text-3xl font-bold">
+                                    {Number(stats.averageSale).toLocaleString()}
+                                </h3>
+                            </div>
+
+                            <div>
+                                <p className="opacity-80">Réparations</p>
+
+                                <h3 className="text-3xl font-bold">
+                                    {stats.repairsPending}
+                                </h3>
+                            </div>
+
+                            <div>
+                                <p className="opacity-80">Stock faible</p>
+
+                                <h3 className="text-3xl font-bold">
+                                    {stats.lowStock}
+                                </h3>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* <div
+                        className="
+        grid
+        grid-cols-1
+        md:grid-cols-2
+        xl:grid-cols-3
+        gap-6
+    "
+                    >
+                        <StatCard
+                            title="Ventes aujourd'hui"
+                            value={stats.salesToday}
+                            icon={DollarSign}
+                            color="green"
+                        />
+
+                        <StatCard
+                            title="Réparations"
+                            value={stats.repairsToday}
+                            icon={Wrench}
+                            color="yellow"
+                        />
+
+                        <StatCard
+                            title="Stock faible"
+                            value={stats.lowStock}
+                            icon={Package}
+                            color="red"
+                        />
+                    </div> */}
+
+                    <div>
+                        <h2 className="text-xl font-bold mb-4">Téléphones</h2>
+
+                        <div className="grid md:grid-cols-4 gap-6">
+                            <StatCard
+                                title="Téléphones disponibles"
+                                value={stats.phonesInStock}
+                                icon={Smartphone}
+                                color="green"
+                            />
+
+                            <StatCard
+                                title="Téléphones réservés"
+                                value={stats.phonesReserved}
+                                icon={Clock3}
+                                color="yellow"
+                            />
+
+                            <StatCard
+                                title="Téléphones en réparation"
+                                value={stats.phonesRepair}
+                                icon={Wrench}
+                                color="red"
+                            />
+
+                            <StatCard
+                                title="Ventes à valider"
+                                value={stats.salesPending}
+                                icon={Clock3}
+                                color="yellow"
+                            />
+                        </div>
+                    </div>
+
+                    <div>
+                        <h2 className="text-xl font-bold mb-4">SAV</h2>
+                        <div className="grid md:grid-cols-4 gap-6">
+                            <StatCard
+                                title="En attente"
+                                value={stats.repairsPending}
+                                icon={Clock3}
+                                color="yellow"
+                            />
+
+                            <StatCard
+                                title="En cours"
+                                value={stats.repairsProgress}
+                                icon={Wrench}
+                                color="blue"
+                            />
+
+                            <StatCard
+                                title="Terminées"
+                                value={stats.repairsDone}
+                                icon={CheckCircle}
+                                color="green"
+                            />
+
+                            <StatCard
+                                title="À récupérer"
+                                value={stats.repairsReady}
+                                icon={Package}
+                                color="orange"
+                            />
+                        </div>
+                    </div>
+
+                    <div>
+                        <h2 className="text-xl font-bold mb-4">démarchage</h2>
+                        <div className="grid md:grid-cols-3 gap-6">
+                            <StatCard
+                                title="Chez démarcheurs"
+                                value={stats.phonesOut}
+                                icon={Users}
+                                color="orange"
+                            />
+
+                            <StatCard
+                                title="Retournés"
+                                value={stats.phonesReturned}
+                                icon={Package}
+                                color="blue"
+                            />
+
+                            <StatCard
+                                title="Vendus"
+                                value={stats.phonesSoldByDemarchage}
+                                icon={DollarSign}
+                                color="green"
+                            />
+                        </div>
+                    </div>
+
+                    <div>
+                        <h2 className="text-xl font-bold mb-4">Entreprise</h2>
+                        <div className="grid md:grid-cols-2 gap-6">
+                            <StatCard
+                                title="Produits"
+                                value={stats.productsCount}
+                                icon={Package}
+                                color="green"
+                            />
+
+                            <StatCard
+                                title="Employés"
+                                value={stats.employeesCount}
+                                icon={Users}
+                                color="blue"
+                            />
+                        </div>
+                    </div>
+
+                    <div>
+                        <h2 className="text-xl font-bold mb-4">
+                            Actions rapides
+                        </h2>
+
+                        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                            {can("create_sale") && (
+                                <button
+                                    onClick={() => router.visit("/pos")}
+                                    className="
+                bg-white
+                dark:bg-gray-900
+                rounded-3xl
+                p-6
+                shadow-sm
+                hover:shadow-xl
+                transition
+            "
+                                >
+                                    <ShoppingCart className="mx-auto mb-3" />
+                                    Vente
+                                </button>
+                            )}
+                            {can("create_Phone") && (
+                                <button
+                                    onClick={() =>
+                                        router.visit("/phones/create")
+                                    }
+                                    className="
+                bg-white
+                dark:bg-gray-900
+                rounded-3xl
+                p-6
+                shadow-sm
+                hover:shadow-xl
+                transition
+            "
+                                >
+                                    <Smartphone className="mx-auto mb-3" />
+                                    Téléphone
+                                </button>
+                            )}
+                            {can("arrivals.create") && (
+                                <button
+                                    onClick={() =>
+                                        router.visit("/arrivals/create")
+                                    }
+                                    className="
+                bg-white
+                dark:bg-gray-900
+                rounded-3xl
+                p-6
+                shadow-sm
+                hover:shadow-xl
+                transition
+            "
+                                >
+                                    <Truck className="mx-auto mb-3" />
+                                    Arrivage
+                                </button>
+                            )}
+                            {can("repairs.create") && (
+                                <button
+                                    onClick={() =>
+                                        router.visit("/repairs/create")
+                                    }
+                                    className="
+                bg-white
+                dark:bg-gray-900
+                rounded-3xl
+                p-6
+                shadow-sm
+                hover:shadow-xl
+                transition
+            "
+                                >
+                                    <Wrench className="mx-auto mb-3" />
+                                    Réparation
+                                </button>
+                            )}
+                        </div>
+                    </div>
+                    <div
+                        className="
+        bg-white
+        dark:bg-gray-900
+        rounded-3xl
+        border
+        border-gray-200
+        dark:border-gray-800
+        p-6
+        shadow-sm
+    "
+                    >
+                        <h2 className="text-xl font-bold mb-4">Alertes</h2>
+
+                        <div className="space-y-3">
+                            <div
+                                className="
+                flex
+                items-center
+                justify-between
+                bg-red-50
+                dark:bg-red-900/20
+                rounded-2xl
+                p-4
+            "
+                            >
+                                <span>Produits en stock faible</span>
+
+                                <span
+                                    className="
+                    px-3
+                    py-1
+                    rounded-full
+                    bg-red-100
+                    dark:bg-red-900
+                    text-red-600
+                    font-bold
+                "
+                                >
+                                    {stats.lowStock || 0}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </AuthenticatedLayout>

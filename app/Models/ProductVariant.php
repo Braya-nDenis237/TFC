@@ -10,7 +10,9 @@ class ProductVariant extends Model
         'product_id',
         'model',
         'color',
-        'storage'
+        'storage',
+        'purchase_price',
+        'sale_price'
     ];
     public function product()
     {
@@ -30,5 +32,12 @@ class ProductVariant extends Model
     public function movements()
     {
         return $this->hasMany(StockMovement::class, 'variant_id');
+    }
+
+    public function accessoryDemarchages()
+    {
+        return $this->hasMany(
+            AccessoryDemarchage::class
+        );
     }
 }

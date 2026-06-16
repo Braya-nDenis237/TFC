@@ -17,9 +17,20 @@ return new class extends Migration
 
             $table->foreignId('sale_id')->constrained()->cascadeOnDelete();
 
-            $table->foreignId('phone_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('phone_id')
+                ->nullable()
+                ->constrained()
+                ->cascadeOnDelete();
+
+            $table->foreignId('variant_id')
+                ->nullable()
+                ->constrained('product_variants')
+                ->cascadeOnDelete();
 
             $table->decimal('price', 10, 2);
+
+            $table->decimal('purchase_price', 10, 2)
+                ->nullable();
         });
     }
 

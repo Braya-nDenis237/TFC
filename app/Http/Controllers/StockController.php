@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Stock;
+use App\Models\SaleItem;
 use App\Models\StockMovement;
 use Inertia\Inertia;
 use App\Models\ProductVariant;
@@ -48,7 +49,8 @@ class StockController extends Controller
             'type' => 'in',
             'quantity' => $request->quantity,
             'reason' => 'achat',
-            'user_id' => auth()->id()
+            'user_id' => auth()->id(),
+            'shop_id' => $shopId
         ]);
         logActivity(
             'stock_update',
@@ -78,7 +80,8 @@ class StockController extends Controller
             'type' => 'out',
             'quantity' => $request->quantity,
             'reason' => 'vente',
-            'user_id' => auth()->id()
+            'user_id' => auth()->id(),
+            'shop_id' => $shopId
         ]);
 
         logActivity(
@@ -110,7 +113,8 @@ class StockController extends Controller
             'type' => $difference > 0 ? 'in' : 'out',
             'quantity' => abs($difference),
             'reason' => 'inventaire',
-            'user_id' => auth()->id()
+            'user_id' => auth()->id(),
+            'shop_id' => $shopId
         ]);
         logActivity(
             'stock_update',
@@ -123,24 +127,18 @@ class StockController extends Controller
 
     public function dashboard()
     {
-        // $shopId = activeShopId();
 
-        // $lowStock = Stock::with('variant.product')
-        //     ->where('shop_id', $shopId)
-        //     ->whereColumn('quantity', '<=', 'min_stock')
-        //     ->get();
-        $lowStock = \App\Models\Stock::with('variant.product')
+        $shopId = activeShopId();
+
+        $lowStock = Stock::with('variant.product')
+            ->where('shop_id', $shopId)
             ->whereColumn('quantity', '<=', 'min_stock')
             ->get();
 
-        // $topProducts = ProductVariant::with('product')
-        //     ->withCount(['movements as sales_count' => function ($q) {
-        //         $q->where('reason', 'vente');
-        //     }])
-        //     ->orderByDesc('sales_count')
-        //     ->take(5)
-        //     ->get();
-        $topProducts = \App\Models\SaleItem::select('variant_id')
+        $topProducts = SaleItem::whereHas('sale', function ($q) use ($shopId) {
+            $q->where('shop_id', $shopId);
+        })
+            ->select('variant_id')
             ->selectRaw('COUNT(*) as sales_count')
             ->groupBy('variant_id')
             ->orderByDesc('sales_count')
@@ -148,10 +146,10 @@ class StockController extends Controller
             ->limit(5)
             ->get();
 
-        // $unsoldProducts = ProductVariant::whereDoesntHave('movements', function ($q) {
-        //     $q->where('reason', 'vente');
-        // })->get();
-        $soldVariantIds = \App\Models\SaleItem::pluck('variant_id');
+
+        $soldVariantIds = SaleItem::whereHas('sale', function ($q) use ($shopId) {
+            $q->where('shop_id', $shopId);
+        })->pluck('variant_id');
 
         $unsoldProducts = \App\Models\ProductVariant::with('product')
             ->whereNotIn('id', $soldVariantIds)
@@ -166,11 +164,7 @@ class StockController extends Controller
 
     public function suggestions()
     {
-        // $shopId = activeShopId();
 
-        // $variants = ProductVariant::with(['stock' => function ($q) use ($shopId) {
-        //     $q->where('shop_id', $shopId);
-        // }, 'product'])->get();
         $topProducts = \App\Models\SaleItem::select('variant_id')
             ->selectRaw('COUNT(*) as sales_count')
             ->groupBy('variant_id')
@@ -179,27 +173,7 @@ class StockController extends Controller
             ->limit(5)
             ->get();
 
-        // $suggestions = [];
 
-        // foreach ($variants as $v) {
-
-        //     $sold = StockMovement::where('variant_id', $v->id)
-        //         ->where('reason', 'vente')
-        //         ->sum('quantity');
-
-        //     $current = $v->stock->quantity ?? 0;
-        //     $min = $v->stock->min_stock ?? 5;
-
-        //     if ($current <= $min) {
-
-        //         $suggestions[] = [
-        //             'product' => $v->product->brand . " " . $v->model,
-        //             'current' => $current,
-        //             'sold' => $sold,
-        //             'suggested' => max($sold - $current, 5)
-        //         ];
-        //     }
-        // }
         $suggestions = [];
 
         foreach ($topProducts as $item) {

@@ -11,10 +11,15 @@ class Role extends Model
         'name'
     ];
 
-    // public function users()
-    // {
-    //     return $this->belongsToMany(User::class);
-    // }
+    public function users()
+    {
+        return $this->belongsToMany(
+            User::class,
+            'role_user',
+            'role_id',
+            'user_id'
+        );
+    }
 
     public function permissions()
     {

@@ -11,7 +11,7 @@ class RbacSeeder extends Seeder
 {
     public function run()
     {
-        // 🔥 1. PERMISSIONS
+        //  1. PERMISSIONS
         $permissions = [
 
             'manage_users',
@@ -31,7 +31,16 @@ class RbacSeeder extends Seeder
             'manage_repairs',
 
             'view_reports',
-            'add_payment'
+            'add_payment',
+            'create_product',
+            'edit_product',
+            'delete_product',
+            'create_product_variant',
+            'create_Phone',
+            'validate_sales',
+            'cancel_sales',
+            'arrivals.create',
+            'repairs.create',
 
         ];
 
@@ -39,7 +48,7 @@ class RbacSeeder extends Seeder
             Permission::firstOrCreate(['name' => $perm]);
         }
 
-        // 🔥 2. ROLES
+        //  2. ROLES
 
         $admin = Role::firstOrCreate(['name' => 'admin']);
         $vendeur = Role::firstOrCreate(['name' => 'vendeur']);
@@ -47,7 +56,7 @@ class RbacSeeder extends Seeder
         $magasinier = Role::firstOrCreate(['name' => 'magasinier']);
         $caissiere = Role::firstOrCreate(['name' => 'caissiere']);
 
-        // 🔥 3. ASSIGN PERMISSIONS
+        //  3. ASSIGN PERMISSIONS
 
         // ADMIN → tout
         $admin->permissions()->sync(Permission::all());
@@ -63,11 +72,14 @@ class RbacSeeder extends Seeder
             ])->pluck('id')
         );
 
+
         // TECHNICIEN
         $technicien->permissions()->sync(
             Permission::whereIn('name', [
                 'manage_repairs',
-                'view_products'
+                'view_products',
+                'manage_phones',
+                'repairs.create'
             ])->pluck('id')
         );
 
@@ -76,7 +88,14 @@ class RbacSeeder extends Seeder
             Permission::whereIn('name', [
                 'view_products',
                 'view_stock',
-                'manage_stock'
+                'manage_stock',
+                'manage_phones',
+                'create_product',
+                'edit_product',
+                'delete_product',
+                'create_product_variant',
+                'create_Phone',
+                'arrivals.create',
             ])->pluck('id')
         );
 
@@ -86,11 +105,14 @@ class RbacSeeder extends Seeder
                 'create_sale',
                 'view_sales',
                 'view_products',
-                'add_payment'
+                'add_payment',
+                'manage_phones',
+                'validate_sales',
+                'cancel_sales',
             ])->pluck('id')
         );
 
-        // 🔥 4. ASSIGN ROLE AU USER 1 (ADMIN)
+        //  4. ASSIGN ROLE AU USER 1 (ADMIN)
         $user = User::find(1);
 
         if ($user) {

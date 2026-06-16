@@ -20,16 +20,17 @@ class UserController extends Controller
         ]);
     }
 
-    public function create()
-    {
-        return Inertia::render('Users/CreateUser', [
-            'shops' => Shop::all()
-        ]);
 
+    public function create(Request $request)
+    {
         logActivity(
             'create_user',
             'Utilisateur créé: ' . $request->email
         );
+        return Inertia::render('Users/CreateUser', [
+            'shops' => Shop::all()
+        ]);
+
     }
 
 
@@ -47,13 +48,18 @@ class UserController extends Controller
             'shop_id' => 'required|exists:shops,id'
         ]);
 
-        User::create([
+        $user = User::create([
             'name' => $request->name,
             'email' => $request->email,
             'password' => Hash::make($request->password),
             'role' => $request->role,
             'shop_id' => $request->shop_id
         ]);
+        $role = \App\Models\Role::where('name', $request->role)->first();
+
+        if ($role) {
+            $user->roles()->sync([$role->id]);
+        }
 
         return redirect()->route('users.index');
     }
@@ -96,6 +102,12 @@ class UserController extends Controller
             'shop_id' => $request->shop_id
         ]);
 
+        $role = \App\Models\Role::where('name', $request->role)->first();
+
+        if ($role) {
+            $user->roles()->sync([$role->id]);
+        }
+
         return redirect()->route('users.index');
     }
 
@@ -136,14 +148,14 @@ class UserController extends Controller
         return back();
     }
 
-    public function switchBack()
-    {
-        if (auth()->user()->role !== 'admin') {
-            abort(403);
-        }
+    // public function switchBack()
+    // {
+    //     if (auth()->user()->role !== 'admin') {
+    //         abort(403);
+    //     }
 
-        session()->forget('active_shop_id');
+    //     session()->forget('active_shop_id');
 
-        return back();
-    }
+    //     return back();
+    // }
 }

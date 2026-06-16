@@ -10,8 +10,12 @@ use App\Models\Phone;
 use Inertia\Inertia;
 use Carbon\Carbon;
 use App\Models\Client;
-use Illuminate\Support\Facades\DB;
-use Barryvdh\DomPDF\Facade\Pdf;
+use App\Models\PhoneMovement;
+use App\Models\Stock;
+use App\Models\StockMovement;
+use App\Models\ProductVariant;
+// use Illuminate\Support\Facades\DB;
+// use Barryvdh\DomPDF\Facade\Pdf;
 
 class SaleController extends Controller
 {
@@ -19,8 +23,12 @@ class SaleController extends Controller
     public function index(Request $request)
     {
 
-        $shopId = activeShopId();
-        $query = Sale::with('client')
+        // $shopId = activeShopId();
+        $query = Sale::with([
+            'client',
+            'user',
+            'cashier'
+        ])
             ->where('shop_id', activeShopId());
         // $clients = Client::all();
 
@@ -31,11 +39,6 @@ class SaleController extends Controller
         $overdueSales = Sale::where('payment_status', '!=', 'paid')
             ->whereDate('due_date', '<', now())
             ->get();
-
-        // $sales = Sale::with('items.phone.variant.product', 'user')
-        //     ->where('shop_id', $shopId)
-        //     ->latest()
-        //     ->get();
 
         $sales = $query->latest()->get();
 
@@ -52,12 +55,20 @@ class SaleController extends Controller
 
     public function invoice($id)
     {
-        // $sale = Sale::with('items.phone.variant.product', 'user')
-        //     ->findOrFail($id);
         $sale = \App\Models\Sale::with([
             'client',
             'items.phone.variant.product'
         ])->findOrFail($id);
+
+
+        if ($sale->validation_status !== 'validated') {
+
+            abort(
+                403,
+                'La caisse doit valider la vente'
+            );
+        }
+
 
         if ($sale->shop_id != activeShopId()) {
             abort(403);
@@ -73,41 +84,185 @@ class SaleController extends Controller
     }
 
 
+    // public function store(Request $request)
+    // {
+    //     // dd($request->all());
+    //     $shopId = activeShopId();
+
+    //     $total = $request->total;
+    //     $paid = $request->paid ?? 0;
+    //     $remaining = $total - $paid;
+
+    //     $status = 'unpaid';
+    //     $clientId = $request->client_id;
+
+    //     if (!$clientId && $request->client_name) {
+    //         $client = Client::firstOrCreate([
+    //             'phone' => $request->client_phone
+    //         ], [
+    //             'name' => $request->client_name,
+    //             'shop_id' => activeShopId()
+    //         ]);
+
+    //         $clientId = $client->id;
+    //     }
+
+    //     if ($remaining <= 0) {
+    //         $status = 'paid';
+    //     } elseif ($paid > 0) {
+    //         $status = 'partial';
+    //     }
+    //     $lastSale = Sale::orderBy('id', 'desc')->first();
+
+    //     $nextNumber = $lastSale ? $lastSale->id + 1 : 1;
+
+    //     $invoiceNumber = 'FAC-' . date('Y') . '-' . str_pad($nextNumber, 4, '0', STR_PAD_LEFT);
+    //     $sale = Sale::create([
+    //         // 'client_name' => $request->client_name,
+    //         'total' => $request->total,
+    //         'seller_id' => auth()->id(),
+    //         'validation_status' => 'pending',
+    //         'shop_id' => activeShopId(),
+    //         'paid' => $paid,
+    //         'remaining' => max(0, $remaining),
+    //         'payment_status' => $status,
+    //         'invoice_number' => $invoiceNumber,
+    //         'client_id' => $clientId,
+    //     ]);
+    // }
+
+    // public function validateSale(Sale $sale)
+    // {
+    //     if ($sale->validation_status === 'validated') {
+    //         return back();
+    //     }
+
+    //     foreach ($request->items as $item) {
+
+    //         // TELEPHONE
+    //         if (isset($item['imei'])) {
+
+    //             $phone = Phone::findOrFail($item['id']);
+
+    //             if ($status === 'paid') {
+    //                 $phone->update(['status' => 'sold']);
+    //                 \App\Models\PhoneMovement::create([
+    //                     'phone_id' => $phone->id,
+    //                     'user_id' => auth()->id(),
+    //                     'type' => 'sale',
+    //                     'reason' => 'Vente',
+    //                 ]);
+    //             } else {
+    //                 $phone->update(['status' => 'reserved']);
+    //                 \App\Models\PhoneMovement::create([
+    //                     'phone_id' => $phone->id,
+    //                     'user_id' => auth()->id(),
+    //                     'type' => 'reserve',
+    //                     'reason' => 'Paiement partiel',
+    //                 ]);
+    //             }
+
+    //             SaleItem::create([
+    //                 'sale_id' => $sale->id,
+    //                 'phone_id' => $item['id'],
+    //                 'price' => $item['sale_price'],
+    //                 'purchase_price' => $item['purchase_price'] ?? 0,
+    //             ]);
+    //         }
+
+    //         // ACCESSOIRE
+    //         if (isset($item['variant_id'])) {
+
+    //             SaleItem::create([
+    //                 'sale_id' => $sale->id,
+    //                 'variant_id' => $item['variant_id'],
+    //                 'quantity' => $item['quantity'],
+    //                 'price' => $item['sale_price'],
+    //                 'purchase_price' => $item['purchase_price'] ?? 0,
+    //             ]);
+
+    //             $stock = \App\Models\Stock::where('variant_id', $item['variant_id'])
+    //                 ->where('shop_id', $shopId)
+    //                 ->first();
+
+    //             if ($stock) {
+
+    //                 if ($item['quantity'] > $stock->quantity) {
+    //                     return back()->withErrors([
+    //                         'stock' => 'Stock insuffisant pour ' .
+    //                             $stock->variant->product->brand
+    //                     ]);
+    //                 }
+
+    //                 $stock->quantity -= $item['quantity'];
+    //                 $stock->save();
+
+    //                 \App\Models\StockMovement::create([
+    //                     'shop_id' => activeShopId(),
+    //                     'variant_id' => $item['variant_id'],
+    //                     'type' => 'out',
+    //                     'quantity' => $item['quantity'],
+    //                     'reason' => 'vente',
+    //                     'user_id' => auth()->id(),
+    //                 ]);
+    //             }
+    //         }
+    //     }
+    //     logActivity(
+    //         'create_sale',
+    //         'Nouvelle vente ID: ' . $sale->id
+    //     );
+
+    //     return back();
+    //     // return redirect()->route('sales.show', $sale->id);
+    //     // return back()->with('success', 'Vente effectuée');
+    // }
+
     public function store(Request $request)
     {
-        $shopId = activeShopId();
-
         $total = $request->total;
-        $paid = $request->paid_amount ?? 0;
+        $paid = $request->paid ?? 0;
         $remaining = $total - $paid;
 
         $status = 'unpaid';
-        $clientId = $request->client_id;
-
-        if (!$clientId && $request->client_name) {
-            $client = Client::firstOrCreate([
-                'phone' => $request->client_phone
-            ], [
-                'name' => $request->client_name,
-                'shop_id' => activeShopId()
-            ]);
-
-            $clientId = $client->id;
-        }
 
         if ($remaining <= 0) {
             $status = 'paid';
         } elseif ($paid > 0) {
             $status = 'partial';
         }
-        $lastSale = Sale::orderBy('id', 'desc')->first();
 
-        $nextNumber = $lastSale ? $lastSale->id + 1 : 1;
+        $clientId = $request->client_id;
 
-        $invoiceNumber = 'FAC-' . date('Y') . '-' . str_pad($nextNumber, 4, '0', STR_PAD_LEFT);
+        if (!$clientId && $request->client_name) {
+
+            $client = Client::firstOrCreate(
+                [
+                    'phone' => $request->client_phone
+                ],
+                [
+                    'name' => $request->client_name,
+                    'shop_id' => activeShopId()
+                ]
+            );
+
+            $clientId = $client->id;
+        }
+
+        $lastSale = Sale::latest('id')->first();
+
+        $nextNumber = $lastSale
+            ? $lastSale->id + 1
+            : 1;
+
+        $invoiceNumber =
+            'FAC-' .
+            date('Y') .
+            '-' .
+            str_pad($nextNumber, 4, '0', STR_PAD_LEFT);
+
         $sale = Sale::create([
-            // 'client_name' => $request->client_name,
-            'total' => $request->total,
+            'total' => $total,
             'user_id' => auth()->id(),
             'shop_id' => activeShopId(),
             'paid' => $paid,
@@ -115,68 +270,265 @@ class SaleController extends Controller
             'payment_status' => $status,
             'invoice_number' => $invoiceNumber,
             'client_id' => $clientId,
+
+            'validation_status' => 'pending',
         ]);
 
         foreach ($request->items as $item) {
 
-            $phone = Phone::find($item['id']);
-
-            if ($status === 'paid') {
-                $phone->update(['status' => 'sold']);
-            } else {
-                $phone->update(['status' => 'reserved']);
-            }
-
-            // TELEPHONE
             if (isset($item['imei'])) {
+
+                $phone = Phone::findOrFail($item['id']);
+
+                $phone->update([
+                    'status' => 'reserved'
+                ]);
+
+                PhoneMovement::create([
+                    'phone_id' => $phone->id,
+                    'user_id' => auth()->id(),
+                    'type' => 'reserve',
+                    'reason' => 'En attente validation caisse',
+                ]);
 
                 SaleItem::create([
                     'sale_id' => $sale->id,
                     'phone_id' => $item['id'],
-                    'price' => $item['sale_price']
+                    'price' => $item['sale_price'],
+                    'purchase_price' =>
+                    $item['purchase_price'] ?? 0,
                 ]);
-
-                Phone::where('id', $item['id'])
-                    ->where('shop_id', $shopId) //  sécurité
-                    ->update(['status' => 'sold']);
             }
 
-            // ACCESSOIRE
             if (isset($item['variant_id'])) {
+
+                $stock = Stock::where(
+                    'variant_id',
+                    $item['variant_id']
+                )
+                    ->where(
+                        'shop_id',
+                        activeShopId()
+                    )
+                    ->first();
+
+                $available =
+                    $stock->quantity -
+                    $stock->reserved_quantity;
+
+                if (
+                    $item['quantity'] > $available
+                ) {
+                    return back()->withErrors([
+                        'stock' => 'Stock insuffisant'
+                    ]);
+                }
+
+                $variant = ProductVariant::findOrFail(
+                    $item['variant_id']
+                );
 
                 SaleItem::create([
                     'sale_id' => $sale->id,
                     'variant_id' => $item['variant_id'],
-                    'price' => $item['sale_price']
+                    'price' => $item['sale_price'],
+                    // 'purchase_price' =>
+                    // $item['purchase_price'] ?? 0,
+                    'purchase_price' => $variant->purchase_price,
                 ]);
 
-                $stock = \App\Models\Stock::where('variant_id', $item['variant_id'])
-                    ->where('shop_id', $shopId)
+                $stock->increment(
+                    'reserved_quantity',
+                    $item['quantity']
+                );
+            }
+        }
+
+        logActivity(
+            'create_sale',
+            'Vente créée #' . $sale->id
+        );
+
+        return back()->with(
+            'success',
+            'Vente envoyée à la caisse'
+        );
+    }
+
+    public function validateSale(Sale $sale)
+    {
+        if (
+            $sale->validation_status ===
+            'validated'
+        ) {
+            return back();
+        }
+
+        foreach ($sale->items as $item) {
+
+            // TELEPHONE
+            if ($item->phone_id) {
+
+                $phone = $item->phone;
+
+                if (
+                    $sale->payment_status ===
+                    'paid'
+                ) {
+
+                    $phone->update([
+                        'status' => 'sold'
+                    ]);
+
+                    PhoneMovement::create([
+                        'phone_id' => $phone->id,
+                        'user_id' => auth()->id(),
+                        'type' => 'sale',
+                        'reason' => 'Vente validée',
+                    ]);
+                } else {
+
+                    $phone->update([
+                        'status' => 'reserved'
+                    ]);
+
+                    PhoneMovement::create([
+                        'phone_id' => $phone->id,
+                        'user_id' => auth()->id(),
+                        'type' => 'reserve',
+                        'reason' => 'Paiement partiel',
+                    ]);
+                }
+            }
+
+            // ACCESSOIRE
+            if ($item->variant_id) {
+
+                $stock = Stock::where(
+                    'variant_id',
+                    $item->variant_id
+                )
+                    ->where(
+                        'shop_id',
+                        $sale->shop_id
+                    )
                     ->first();
 
-                if ($stock && $stock->quantity >= $item['quantity']) {
+                if ($stock) {
 
-                    $stock->quantity -= $item['quantity'];
-                    $stock->save();
+                    $stock->decrement(
+                        'quantity',
+                        $item['quantity']
+                    );
 
-                    \App\Models\StockMovement::create([
-                        'variant_id' => $item['variant_id'],
+                    $stock->decrement(
+                        'reserved_quantity',
+                        $item['quantity']
+                    );
+
+                    StockMovement::create([
+                        'shop_id' => $sale->shop_id,
+                        'variant_id' => $item->variant_id,
                         'type' => 'out',
-                        'quantity' => $item['quantity'],
+                        'quantity' => 1,
                         'reason' => 'vente',
-                        'user_id' => auth()->id()
+                        'user_id' => auth()->id(),
                     ]);
                 }
             }
         }
+
+        $sale->update([
+            'validation_status' => 'validated',
+            'cashier_id' => auth()->id(),
+            'validated_at' => now(),
+        ]);
+
         logActivity(
-            'create_sale',
-            'Nouvelle vente ID: ' . $sale->id
+            'sale_validated',
+            auth()->user()->name .
+                ' a validé la vente #' .
+                $sale->id
         );
 
-        return back()->with('success', 'Vente effectuée');
+        return back()->with(
+            'success',
+            'Vente validée'
+        );
     }
 
+    public function cancelSale(Sale $sale)
+    {
+        if (
+            $sale->validation_status ===
+            'cancelled'
+        ) {
+            return back();
+        }
+
+        foreach ($sale->items as $item) {
+
+            // TELEPHONE
+            if ($item->phone_id) {
+
+                $phone = $item->phone;
+
+                if (
+                    $phone &&
+                    $phone->status === 'reserved'
+                ) {
+                    $phone->update([
+                        'status' => 'in_stock'
+                    ]);
+
+                    PhoneMovement::create([
+                        'phone_id' => $phone->id,
+                        'user_id' => auth()->id(),
+                        'type' => 'return',
+                        'reason' => 'Annulation vente',
+                    ]);
+                }
+            }
+
+            // ACCESSOIRE
+            if ($item->variant_id) {
+
+                $stock = Stock::where(
+                    'variant_id',
+                    $item->variant_id
+                )
+                    ->where(
+                        'shop_id',
+                        $sale->shop_id
+                    )
+                    ->first();
+
+                if ($stock) {
+
+                    $stock->decrement(
+                        'reserved_quantity',
+                        $item->quantity ?? 1
+                    );
+                }
+            }
+        }
+
+        $sale->update([
+            'validation_status' => 'cancelled'
+        ]);
+
+        logActivity(
+            'sale_cancelled',
+            'Vente #' .
+                $sale->id .
+                ' annulée'
+        );
+
+        return back()->with(
+            'success',
+            'Vente annulée'
+        );
+    }
 
 
     public function stats(Request $request)
@@ -188,7 +540,7 @@ class SaleController extends Controller
         // CLONE pour éviter bugs
         $query = clone $baseQuery;
 
-        // 📅 FILTRE
+        //  FILTRE
         if ($request->period === 'today') {
             $query->whereDate('created_at', Carbon::today());
         }
@@ -208,7 +560,7 @@ class SaleController extends Controller
         $totalRevenue = (clone $query)->sum('total');
         $totalSales = (clone $query)->count();
 
-        // 📊 ventes par jour
+        //  ventes par jour
         $salesPerDay = (clone $query)
             ->selectRaw('DATE(created_at) as date, SUM(total) as total, COUNT(*) as count')
             ->groupBy('date')
@@ -271,9 +623,16 @@ class SaleController extends Controller
         return back();
     }
 
-    public function show(Sale $sale)
+
+    public function show($id)
     {
-        $sale->load(['client', 'items.variant.product']);
+        $sale = Sale::with([
+            'client',
+            'user',
+            'cashier',
+            'items.phone.variant.product',
+            'items.variant.product',
+        ])->findOrFail($id);
 
         return Inertia::render('Sales/Show', [
             'sale' => $sale
