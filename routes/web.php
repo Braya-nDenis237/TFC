@@ -19,6 +19,7 @@ use App\Http\Controllers\PhoneInventoryController;
 use App\Http\Controllers\PhoneMovementController;
 use App\Http\Controllers\StockMovementController;
 use App\Http\Controllers\DemarchageController;
+use App\Http\Controllers\DemarchagePaymentController;
 use App\Http\Controllers\AccessoryDemarchageController;
 // use Illuminate\Foundation\Application;
 use Inertia\Inertia;
@@ -250,13 +251,13 @@ Route::post(
     ]
 );
 
-Route::post(
-    '/demarchages/{demarchage}/partial',
-    [
-        DemarchageController::class,
-        'partialPayment'
-    ]
-);
+// Route::post(
+//     '/demarchages/{demarchage}/partial',
+//     [
+//         DemarchageController::class,
+//         'partialPayment'
+//     ]
+// );
 
 Route::post(
     '/demarchages/{demarchage}/confirm-sale',
@@ -264,6 +265,16 @@ Route::post(
         DemarchageController::class,
         'confirmSale'
     ]
+);
+
+Route::post(
+    '/demarchages/{demarchage}/payments',
+    [DemarchagePaymentController::class, 'store']
+);
+
+Route::get(
+    "/demarchages/{demarchage}",
+    [DemarchageController::class,"show"]
 );
 
 //demarchages de accessoires

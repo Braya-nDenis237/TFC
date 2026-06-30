@@ -46,6 +46,11 @@ export default function Show({ phone, isOut, hasOpenRepair }) {
         price: 0,
     });
 
+    // const canRepair =
+    //     (phone.status === "in_stock" ||
+    //         phone.status === "reserved" ||
+    //         phone.status === "sold") &&
+    //     !hasOpenRepair;
     const canRepair =
         (phone.status === "in_stock" ||
             phone.status === "reserved" ||
@@ -295,9 +300,34 @@ export default function Show({ phone, isOut, hasOpenRepair }) {
                                     <UserStar /> Sortie démarcheur
                                 </button>
                             )}
-                            {canRepair && (
+                            {/* {canRepair && (
                                 <button
                                     onClick={() => setShowRepair(true)}
+                                    className="
+            bg-blue-600
+            text-white
+            px-4
+            py-2
+            rounded-2xl
+        "
+                                >
+                                    <Wrench /> Envoyer en réparation
+                                </button>
+                            )} */}
+                            {canRepair && (
+                                <button
+                                    onClick={() => {
+                                        setRepairData({
+                                            type:
+                                                phone.status === "sold"
+                                                    ? "stock_repair"
+                                                    : "stock_defect",
+                                            issue: "",
+                                            price: 0,
+                                        });
+
+                                        setShowRepair(true);
+                                    }}
                                     className="
             bg-blue-600
             text-white
@@ -592,27 +622,70 @@ export default function Show({ phone, isOut, hasOpenRepair }) {
                                 </button>
 
                                 <button
-                                    onClick={() =>
+                                    onClick={() => {
+                                        console.log("click");
+                                        console.log(phone);
+                                        console.log(repairData);
+                                        console.log("status :", phone.status);
+                                        console.log(
+                                            "type envoyé :",
+                                            repairData.type,
+                                        );
+                                        console.log("Status :", phone.status);
+                                        console.log(
+                                            "Type envoyé :",
+                                            phone.status === "sold"
+                                                ? "stock_repair"
+                                                : "stock_defect",
+                                        );
+
+                                        // router.post(
+                                        //     `/phones/${phone.id}/send-repair`,
+                                        //     repairData,
+                                        //     {
+                                        //         onSuccess: () => {
+                                        //             setShowRepair(false);
+                                        //             setRepairData({
+                                        //                 type:
+                                        //                     phone.status ===
+                                        //                     "sold"
+                                        //                         ? "stock_repair"
+                                        //                         : "stock_defect",
+                                        //                 issue: "",
+                                        //                 price: "",
+                                        //             });
+                                        //         },
+                                        //         onError: (errors) => {
+                                        //             console.log(errors);
+                                        //         },
+                                        //     },
+                                        // );
+
                                         router.post(
                                             `/phones/${phone.id}/send-repair`,
-                                            repairData,
+                                            {
+                                                ...repairData,
+                                                type:
+                                                    phone.status === "sold"
+                                                        ? "stock_repair"
+                                                        : "stock_defect",
+                                            },
                                             {
                                                 onSuccess: () => {
                                                     setShowRepair(false);
 
                                                     setRepairData({
-                                                        type:
-                                                            phone.status ===
-                                                            "sold"
-                                                                ? "stock_repair"
-                                                                : "stock_defect",
+                                                        type: "stock_repair",
                                                         issue: "",
-                                                        price: "",
+                                                        price: 0,
                                                     });
                                                 },
+                                                onError: (errors) => {
+                                                    console.log(errors);
+                                                },
                                             },
-                                        )
-                                    }
+                                        );
+                                    }}
                                     className="
                             bg-blue-600
                             text-white

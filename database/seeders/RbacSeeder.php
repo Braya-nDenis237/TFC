@@ -36,11 +36,16 @@ class RbacSeeder extends Seeder
             'edit_product',
             'delete_product',
             'create_product_variant',
-            'create_Phone',
+            'create_phone',
+            'edit_phone',
+            'delete_phone',
+            'view_phone',
             'validate_sales',
             'cancel_sales',
             'arrivals.create',
             'repairs.create',
+            'edit_product_variant',
+            'delete_product_variant',
 
         ];
 
@@ -94,8 +99,13 @@ class RbacSeeder extends Seeder
                 'edit_product',
                 'delete_product',
                 'create_product_variant',
-                'create_Phone',
+                'create_phone',
+                'edit_phone',
+                'delete_phone',
+                'view_phone',
                 'arrivals.create',
+                'edit_product_variant',
+                'delete_product_variant',
             ])->pluck('id')
         );
 

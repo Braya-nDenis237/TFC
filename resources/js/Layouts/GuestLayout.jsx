@@ -29,7 +29,7 @@ export default function GuestLayout({ children }) {
             {/* Huge TCF */}
             <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
                 <h1 className="animate-pulse select-none text-[180px] font-black tracking-[70px] text-white/[0.04] md:text-[420px]">
-                    TCF
+                    TFC
                 </h1>
             </div>
 

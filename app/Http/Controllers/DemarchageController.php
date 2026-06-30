@@ -96,19 +96,19 @@ class DemarchageController extends Controller
         return back();
     }
 
-    public function partialPayment(
-        Request $request,
-        Demarchage $demarchage
-    ) {
-        $demarchage->received_amount +=
-            $request->amount;
+    // public function partialPayment(
+    //     Request $request,
+    //     Demarchage $demarchage
+    // ) {
+    //     $demarchage->received_amount +=
+    //         $request->amount;
 
-        $demarchage->status = 'partial';
+    //     $demarchage->status = 'partial';
 
-        $demarchage->save();
+    //     $demarchage->save();
 
-        return back();
-    }
+    //     return back();
+    // }
 
     public function confirmSale(
         Demarchage $demarchage
@@ -160,5 +160,111 @@ class DemarchageController extends Controller
         ]);
 
         return back();
+    }
+
+    public function show(Demarchage $demarchage)
+    {
+        $demarchage->load([
+
+            'phoneDevice.variant.product',
+
+            'payments.user',
+
+            'user',
+
+        ]);
+
+        $timeline = collect();
+
+        /*
+    |--------------------------------------------------------------------------
+    | Sortie
+    |--------------------------------------------------------------------------
+    */
+
+        $timeline->push([
+
+            'type' => 'demarchage',
+
+            'title' => 'Téléphone confié',
+
+            'description' => $demarchage->name,
+
+            'date' => $demarchage->out_date,
+
+        ]);
+
+        /*
+    |--------------------------------------------------------------------------
+    | Paiements
+    |--------------------------------------------------------------------------
+    */
+
+        foreach ($demarchage->payments as $payment) {
+
+            $timeline->push([
+
+                'type' => 'payment',
+
+                'title' => 'Paiement',
+
+                'description' => number_format($payment->amount) . ' FCFA',
+
+                'date' => $payment->payment_date,
+
+            ]);
+        }
+
+        /*
+    |--------------------------------------------------------------------------
+    | Vente
+    |--------------------------------------------------------------------------
+    */
+
+        if ($demarchage->status == "sold") {
+
+            $timeline->push([
+
+                'type' => 'sale',
+
+                'title' => 'Téléphone vendu',
+
+                'description' => 'Vente confirmée',
+
+                'date' => $demarchage->return_date,
+
+            ]);
+        }
+
+        /*
+    |--------------------------------------------------------------------------
+    | Retour
+    |--------------------------------------------------------------------------
+    */
+
+        if ($demarchage->status == "returned") {
+
+            $timeline->push([
+
+                'type' => 'return',
+
+                'title' => 'Retour Stock',
+
+                'description' => 'Téléphone retourné',
+
+                'date' => $demarchage->return_date,
+
+            ]);
+        }
+
+        return response()->json([
+
+            'demarchage' => $demarchage,
+
+            'timeline' => $timeline
+                ->sortByDesc('date')
+                ->values(),
+
+        ]);
     }
 }

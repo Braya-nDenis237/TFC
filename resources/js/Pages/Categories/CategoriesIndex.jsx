@@ -1,63 +1,79 @@
+import { useConfirm } from "@/Components/UI/ConfirmDialog";
 import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout";
-import { Link, router } from "@inertiajs/react";
-import { useState } from "react";
-import {
-    DollarSign,
-    Wrench,
-    Package,
-    Store,
-    ShieldCheck,
-    ShoppingCart,
-    Smartphone,
-    Truck,
-    Tags,
-} from "lucide-react";
+
+import { Tags } from "lucide-react";
+
+import PageHeader from "@/Components/DataDisplay/PageHeader";
+import SearchInput from "@/Components/DataDisplay/SearchInput";
+import MobileCard from "@/Components/DataDisplay/MobileCard";
+
+import DataTable from "@/Components/DataDisplay/DataTable";
+import EmptyState from "@/Components/DataDisplay/DataTable/EmptyState";
+
+import EditButton from "@/Components/Buttons/EditButton";
+import DeleteButton from "@/Components/Buttons/DeleteButton";
+import ButtonGroup from "@/Components/Buttons/ButtonGroup";
+
+import useSearch from "@/hooks/useSearch";
+// import useDelete from "@/hooks/useDelete";
+import { router } from "@inertiajs/react";
 
 export default function CategoriesIndex({ categories = [] }) {
-    const [search, setSearch] = useState("");
-
     /*
     |--------------------------------------------------------------------------
-    |  FILTER
+    | Hooks
     |--------------------------------------------------------------------------
     */
+    const confirm = useConfirm();
 
-    const filtered = categories.filter((cat) =>
-        cat.name.toLowerCase().includes(search.toLowerCase()),
-    );
+    // console.log("confirm =", confirm);
+    // console.log("CategoriesIndex chargé");
+    // console.log("AuthenticatedLayout chargé");
 
-    /*
-    |--------------------------------------------------------------------------
-    |  DELETE
-    |--------------------------------------------------------------------------
-    */
+    // const confirm = useConfirm();
 
-    function deleteCategory(id) {
-        if (confirm("Supprimer cette catégorie ?")) {
-            router.delete(`/categories/${id}`);
-        }
+    const { search, setSearch, clearSearch, filtered } = useSearch(categories, [
+        "name",
+    ]);
+
+    async function deleteCategory(id) {
+        const ok = await confirm({
+            title: "Supprimer la catégorie ?",
+            message: "Cette action est irréversible. Voulez-vous continuer ?",
+            confirmText: "Supprimer",
+            cancelText: "Annuler",
+            variant: "danger",
+        });
+
+        if (!ok) return;
+
+        router.delete(`/categories/${id}`);
     }
-
     /*
     |--------------------------------------------------------------------------
-    |  BADGE
+    | Badge
     |--------------------------------------------------------------------------
     */
 
-    function badge(serialized) {
+    function CategoryBadge({ serialized }) {
         return serialized ? (
             <span
                 className="
+                    inline-flex
+                    items-center
+                    rounded-full
+
                     bg-green-100
-                    text-green-700
                     dark:bg-green-900/30
+
+                    text-green-700
                     dark:text-green-400
+
                     px-3
                     py-1
-                    rounded-full
+
                     text-xs
                     font-semibold
-                    transition-colors
                 "
             >
                 ✔ IMEI
@@ -65,16 +81,21 @@ export default function CategoriesIndex({ categories = [] }) {
         ) : (
             <span
                 className="
+                    inline-flex
+                    items-center
+                    rounded-full
+
                     bg-gray-100
-                    text-gray-700
                     dark:bg-gray-800
+
+                    text-gray-700
                     dark:text-gray-300
+
                     px-3
                     py-1
-                    rounded-full
+
                     text-xs
                     font-semibold
-                    transition-colors
                 "
             >
                 Standard
@@ -86,254 +107,175 @@ export default function CategoriesIndex({ categories = [] }) {
         <AuthenticatedLayout>
             <div
                 className="
-                    transition-colors
-                    duration-300
-                    p-6
                     space-y-6
+
+                    p-4
+                    sm:p-6
+                    lg:p-8
                 "
             >
-                {/* HEADER */}
-                <div
-                    className="
-                        flex
-                        flex-col
-                        md:flex-row
-                        justify-between
-                        md:items-center
-                        gap-4
-                    "
-                >
-                    <div>
-                        <h1
-                            className="
-                                text-3xl
-                                font-bold
-                                text-gray-800
-                                dark:text-white
-                                transition-colors
-                            "
-                        >
-                            <Tags/>
-                            Catégories
-                        </h1>
+                <PageHeader
+                    icon={Tags}
+                    title="Catégories"
+                    description="Gestion des catégories produits"
+                    buttonText="+ Ajouter"
+                    buttonHref="/categories/create"
+                />
 
-                        <p
-                            className="
-                                text-gray-500
-                                dark:text-gray-400
-                                mt-1
-                            "
-                        >
-                            Gestion des catégories produits
-                        </p>
-                    </div>
-
-                    {/* ADD BUTTON */}
-                    <Link
-                        href="/categories/create"
-                        className="
-                            bg-blue-600
-                            hover:bg-blue-700
-                            text-white
-                            px-5
-                            py-2.5
-                            rounded-2xl
-                            shadow-sm
-                            hover:shadow-lg
-                            transition-all
-                            duration-300
-                            hover:scale-105
-                            text-center
-                        "
-                    >
-                        + Ajouter
-                    </Link>
-                </div>
-
-                {/* SEARCH */}
-                <div className="relative">
-                    <input
-                        type="text"
-                        placeholder="🔍 Rechercher une catégorie..."
-                        className="
-                            w-full
-                            border
-                            border-gray-300
-                            dark:border-gray-700
-                            bg-white
-                            dark:bg-gray-900
-                            dark:text-white
-                            rounded-2xl
-                            p-3
-                            shadow-sm
-                            outline-none
-                            focus:ring-2
-                            focus:ring-blue-500
-                            transition-all
-                            duration-300
-                        "
+                <div className="max-w-xl">
+                    <SearchInput
                         value={search}
-                        onChange={(e) => setSearch(e.target.value)}
+                        onChange={setSearch}
+                        onClear={clearSearch}
+                        placeholder="Rechercher une catégorie..."
                     />
                 </div>
+                {/* Data Table */}
 
-                {/* TABLE CARD */}
                 <div
                     className="
-                        bg-white
-                        dark:bg-gray-900
+                        rounded-3xl
+
                         border
                         border-gray-200
                         dark:border-gray-800
-                        rounded-3xl
+
+                        bg-white
+                        dark:bg-gray-900
+
                         shadow-sm
+
                         overflow-hidden
-                        transition-all
-                        duration-300
                     "
                 >
-                    <div className="overflow-x-auto">
-                        <table className="w-full text-sm">
-                            {/* HEADER */}
-                            <thead
+                    <DataTable
+                        columns={[
+                            {
+                                key: "name",
+                                label: "Nom",
+                                width: "50%",
+                            },
+                            {
+                                key: "type",
+                                label: "Type",
+                                width: "25%",
+                            },
+                            {
+                                key: "actions",
+                                label: "Actions",
+                                width: "25%",
+                                align: "right",
+                            },
+                        ]}
+                        data={filtered}
+                        renderRow={(category) => (
+                            <tr
+                                key={category.id}
                                 className="
-                                    bg-gray-100
-                                    dark:bg-gray-800
-                                    text-left
+                                    border-b
+                                    border-gray-200
+                                    dark:border-gray-800
+
+                                    hover:bg-gray-50
+                                    dark:hover:bg-gray-800/40
+
                                     transition-colors
                                 "
                             >
-                                <tr>
-                                    <th className="p-4 dark:text-gray-300">
-                                        Nom
-                                    </th>
+                                {/* Nom */}
 
-                                    <th className="p-4 dark:text-gray-300">
-                                        Type
-                                    </th>
+                                <td
+                                    className="
+                                        p-5
 
-                                    <th className="p-4 text-right dark:text-gray-300">
-                                        Actions
-                                    </th>
-                                </tr>
-                            </thead>
+                                        font-semibold
 
-                            {/* BODY */}
-                            <tbody>
-                                {filtered.map((category) => (
-                                    <tr
-                                        key={category.id}
+                                        text-gray-800
+                                        dark:text-white
+                                    "
+                                >
+                                    {category.name}
+                                </td>
+
+                                {/* Type */}
+
+                                <td className="p-5">
+                                    <CategoryBadge
+                                        serialized={category.is_serialized}
+                                    />
+                                </td>
+
+                                {/* Actions */}
+
+                                <td className="p-5">
+                                    {/* <div
                                         className="
-                                            border-t
-                                            border-gray-100
-                                            dark:border-gray-800
-                                            hover:bg-gray-50
-                                            dark:hover:bg-gray-800/40
-                                            transition-all
-                                            duration-200
+                                            flex
+                                            justify-end
+                                            items-center
+
+                                            flex-wrap
+
+                                            gap-2
                                         "
-                                    >
-                                        {/* NAME */}
-                                        <td
-                                            className="
-                                                p-4
-                                                font-semibold
-                                                text-gray-800
-                                                dark:text-white
-                                            "
-                                        >
-                                            {category.name}
-                                        </td>
+                                    > */}
+                                    <ButtonGroup>
+                                        <EditButton
+                                            href={`/categories/${category.id}/edit`}
+                                            responsive
+                                        />
 
-                                        {/* TYPE */}
-                                        <td className="p-4">
-                                            {badge(category.is_serialized)}
-                                        </td>
-
-                                        {/* ACTIONS */}
-                                        <td className="p-4 text-right">
-                                            <div
-                                                className="
-                                                    flex
-                                                    justify-end
-                                                    gap-2
-                                                "
-                                            >
-                                                {/* EDIT */}
-                                                <Link
-                                                    href={`/categories/${category.id}/edit`}
-                                                    className="
-                                                        px-4
-                                                        py-2
-                                                        bg-blue-500
-                                                        hover:bg-blue-600
-                                                        text-white
-                                                        rounded-xl
-                                                        text-xs
-                                                        shadow-sm
-                                                        hover:shadow-md
-                                                        transition-all
-                                                        duration-300
-                                                        hover:scale-105
-                                                    "
-                                                >
-                                                    Edit
-                                                </Link>
-
-                                                {/* DELETE */}
-                                                <button
-                                                    onClick={() =>
-                                                        deleteCategory(
-                                                            category.id,
-                                                        )
-                                                    }
-                                                    className="
-                                                        px-4
-                                                        py-2
-                                                        bg-red-500
-                                                        hover:bg-red-600
-                                                        text-white
-                                                        rounded-xl
-                                                        text-xs
-                                                        shadow-sm
-                                                        hover:shadow-md
-                                                        transition-all
-                                                        duration-300
-                                                        hover:scale-105
-                                                    "
-                                                >
-                                                    Delete
-                                                </button>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </div>
-
-                    {/* EMPTY STATE */}
-                    {filtered.length === 0 && (
-                        <div
-                            className="
-                                p-10
-                                text-center
-                                text-gray-500
-                                dark:text-gray-400
-                                transition-colors
-                            "
-                        >
-                            <div className="text-5xl mb-3">🏷</div>
-
-                            <p className="text-lg font-medium">
-                                Aucune catégorie trouvée
-                            </p>
-
-                            <p className="text-sm mt-1">
-                                Essayez une autre recherche
-                            </p>
-                        </div>
-                    )}
+                                        <DeleteButton
+                                            onClick={() =>
+                                                deleteCategory(category.id)
+                                            }
+                                            responsive
+                                        />
+                                    </ButtonGroup>
+                                    {/* </div> */}
+                                </td>
+                            </tr>
+                        )}
+                        renderMobile={(category) => (
+                            <MobileCard
+                                key={category.id}
+                                icon={Tags}
+                                title={category.name}
+                                badge={
+                                    <CategoryBadge
+                                        serialized={category.is_serialized}
+                                    />
+                                }
+                                actions={[
+                                    <ButtonGroup>
+                                        <EditButton
+                                            key="edit"
+                                            href={`/categories/${category.id}/edit`}
+                                            // className="w-full"
+                                            compact
+                                        />
+                                        {/* , */}
+                                        <DeleteButton
+                                            onClick={() =>
+                                                deleteCategory(category.id)
+                                            }
+                                            compact
+                                        />
+                                        {/* , */}
+                                    </ButtonGroup>,
+                                ]}
+                            />
+                        )}
+                        emptyState={
+                            <EmptyState
+                                icon={Tags}
+                                title="Aucune catégorie"
+                                description="Aucune catégorie ne correspond à votre recherche."
+                                actionText="Créer une catégorie"
+                                actionHref="/categories/create"
+                            />
+                        }
+                    />
                 </div>
             </div>
         </AuthenticatedLayout>

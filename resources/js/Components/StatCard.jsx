@@ -1,6 +1,12 @@
 import React from "react";
 
-export default function StatCard({ title, value, icon: Icon, color = "blue" }) {
+export default function StatCard({
+    title,
+    value,
+    icon: Icon,
+    color = "blue",
+    formatValue,
+}) {
     const colors = {
         green: {
             text: "text-green-600",
@@ -52,7 +58,9 @@ export default function StatCard({ title, value, icon: Icon, color = "blue" }) {
                     <h3
                         className={`text-4xl font-bold mt-2 ${currentColor.text}`}
                     >
-                        {Number(value || 0).toLocaleString()}
+                        {formatValue
+                            ? formatValue(value)
+                            : Number(value || 0).toLocaleString()}
                     </h3>
                 </div>
 

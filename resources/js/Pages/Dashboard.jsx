@@ -11,6 +11,7 @@ import {
     ShoppingCart,
     Smartphone,
     Truck,
+    Hand,
 } from "lucide-react";
 import { Clock3, Users, CheckCircle } from "lucide-react";
 
@@ -31,6 +32,29 @@ export default function Dashboard({ shops = [], activeShop, stats, roles }) {
         );
     }
 
+    const performanceStats = [
+        {
+            title: "Chiffre d'affaires",
+            value: `${Number(stats.salesToday).toLocaleString()} FCFA`,
+        },
+        {
+            title: "Ventes",
+            value: stats.salesTodayCount,
+        },
+        {
+            title: "Ticket moyen",
+            value: Number(stats.averageSale).toLocaleString(),
+        },
+        {
+            title: "Réparations",
+            value: stats.repairsPending,
+        },
+        {
+            title: "Stock faible",
+            value: stats.lowStock,
+        },
+    ];
+
     return (
         <AuthenticatedLayout
             header={
@@ -46,8 +70,12 @@ export default function Dashboard({ shops = [], activeShop, stats, roles }) {
                 overflow-y-auto
             "
             >
-                {/* 🎯 HEADER */}
-                <div className="p-6 space-y-6">
+                {/*  HEADER */}
+                <div
+                    className="p-4
+sm:p-6
+lg:p-8 space-y-6"
+                >
                     {/* TOP HEADER */}
                     <div
                         className="
@@ -60,10 +88,10 @@ export default function Dashboard({ shops = [], activeShop, stats, roles }) {
         shadow-lg
     "
                     >
-                        <div className="flex flex-col lg:flex-row justify-between gap-6">
+                        <div className="flex flex-col sm:flex-row justify-between items-center gap-6">
                             <div>
-                                <h1 className="text-4xl font-bold">
-                                    Bonjour {user.name} 👋
+                                <h1 className="lg:text-4xl sm:text-3xl text-2xl font-bold flex items-center gap-3">
+                                    Bonjour {user.name} <Hand />
                                 </h1>
 
                                 <div className="flex items-center gap-2 mt-3">
@@ -73,9 +101,9 @@ export default function Dashboard({ shops = [], activeShop, stats, roles }) {
 
                                 <div className="flex items-center gap-2 mt-2">
                                     <Store size={18} />
-                                    <span>
-                                        Boutique active :{" "}
-                                        {activeShop?.name || "Aucune"}
+                                    <span className="flex-1 lg:flex lg:gap-2">
+                                        <p>Boutique active :</p>
+                                        <p>{activeShop?.name || "Aucune"}</p>
                                     </span>
                                 </div>
                             </div>
@@ -118,46 +146,7 @@ export default function Dashboard({ shops = [], activeShop, stats, roles }) {
                         </div>
                     </div>
 
-                    {/* 🏪 ACTIVE SHOP */}
-                    {/* <div
-                        className="
-                        bg-white
-                        dark:bg-gray-900
-                        border
-                        border-gray-200
-                        dark:border-gray-800
-                        p-6
-                        rounded-2xl
-                        shadow-sm
-                        transition
-                    "
-                    >
-                        <p
-                            className="
-                            text-sm
-                            text-gray-500
-                            dark:text-gray-400
-                            transition
-                        "
-                        >
-                            Boutique active
-                        </p>
-
-                        <p
-                            className="
-                            text-2xl
-                            font-bold
-                            text-blue-600
-                            dark:text-blue-400
-                            mt-2
-                            transition
-                        "
-                        >
-                            {activeShop?.name || "Aucune"}
-                        </p>
-                    </div> */}
-
-                    {/* 📊 STATS */}
+                    {/*  STATS */}
 
                     <div
                         className="
@@ -173,85 +162,52 @@ export default function Dashboard({ shops = [], activeShop, stats, roles }) {
                             Performance du jour
                         </h2>
 
-                        <div className="grid md:grid-cols-5 gap-6 mt-6">
-                            <div>
-                                <p className="opacity-80">Chiffre d'affaires</p>
+                        <div
+                            className="
+        grid
+        grid-cols-1
+        sm:grid-cols-2
+        lg:grid-cols-3
+        xl:grid-cols-5
+        gap-6
+        mt-6
+    "
+                        >
+                            {performanceStats.map((item) => (
+                                <div key={item.title}>
+                                    <p className="opacity-80">{item.title}</p>
 
-                                <h3 className="text-3xl font-bold">
-                                    {Number(stats.salesToday).toLocaleString()}{" "}
-                                    FCFA
-                                </h3>
-                            </div>
-
-                            <div>
-                                <p className="opacity-80">Ventes</p>
-
-                                <h3 className="text-3xl font-bold">
-                                    {stats.salesTodayCount}
-                                </h3>
-                            </div>
-
-                            <div>
-                                <p className="opacity-80">Ticket moyen</p>
-
-                                <h3 className="text-3xl font-bold">
-                                    {Number(stats.averageSale).toLocaleString()}
-                                </h3>
-                            </div>
-
-                            <div>
-                                <p className="opacity-80">Réparations</p>
-
-                                <h3 className="text-3xl font-bold">
-                                    {stats.repairsPending}
-                                </h3>
-                            </div>
-
-                            <div>
-                                <p className="opacity-80">Stock faible</p>
-
-                                <h3 className="text-3xl font-bold">
-                                    {stats.lowStock}
-                                </h3>
-                            </div>
+                                    <h3 className="text-3xl font-bold">
+                                        {item.value}
+                                    </h3>
+                                </div>
+                            ))}
                         </div>
                     </div>
 
-                    {/* <div
-                        className="
-        grid
-        grid-cols-1
-        md:grid-cols-2
-        xl:grid-cols-3
-        gap-6
-    "
-                    >
-                        <StatCard
-                            title="Ventes aujourd'hui"
-                            value={stats.salesToday}
-                            icon={DollarSign}
-                            color="green"
-                        />
-
-                        <StatCard
-                            title="Réparations"
-                            value={stats.repairsToday}
-                            icon={Wrench}
-                            color="yellow"
-                        />
-
-                        <StatCard
-                            title="Stock faible"
-                            value={stats.lowStock}
-                            icon={Package}
-                            color="red"
-                        />
-                    </div> */}
-
                     <div>
-                        <h2 className="text-xl font-bold mb-4">Téléphones</h2>
+                        <h2
+                            className="
+mb-5
 
-                        <div className="grid md:grid-cols-4 gap-6">
+text-lg
+sm:text-xl
+
+font-bold
+
+tracking-tight
+"
+                        >
+                            Téléphones
+                        </h2>
+
+                        <div
+                            className="grid
+grid-cols-1
+sm:grid-cols-2
+xl:grid-cols-4
+gap-6"
+                        >
                             <StatCard
                                 title="Téléphones disponibles"
                                 value={stats.phonesInStock}
@@ -283,8 +239,27 @@ export default function Dashboard({ shops = [], activeShop, stats, roles }) {
                     </div>
 
                     <div>
-                        <h2 className="text-xl font-bold mb-4">SAV</h2>
-                        <div className="grid md:grid-cols-4 gap-6">
+                        <h2
+                            className="
+mb-5
+
+text-lg
+sm:text-xl
+
+font-bold
+
+tracking-tight
+"
+                        >
+                            SAV
+                        </h2>
+                        <div
+                            className="grid
+grid-cols-1
+sm:grid-cols-2
+xl:grid-cols-4
+gap-6"
+                        >
                             <StatCard
                                 title="En attente"
                                 value={stats.repairsPending}
@@ -316,8 +291,26 @@ export default function Dashboard({ shops = [], activeShop, stats, roles }) {
                     </div>
 
                     <div>
-                        <h2 className="text-xl font-bold mb-4">démarchage</h2>
-                        <div className="grid md:grid-cols-3 gap-6">
+                        <h2
+                            className="
+mb-5
+
+text-lg
+sm:text-xl
+
+font-bold
+
+tracking-tight
+"
+                        >
+                            démarchage
+                        </h2>
+                        <div
+                            className="grid
+grid-cols-1
+sm:grid-cols-2
+xl:grid-cols-3 gap-6"
+                        >
                             <StatCard
                                 title="Chez démarcheurs"
                                 value={stats.phonesOut}
@@ -342,7 +335,20 @@ export default function Dashboard({ shops = [], activeShop, stats, roles }) {
                     </div>
 
                     <div>
-                        <h2 className="text-xl font-bold mb-4">Entreprise</h2>
+                        <h2
+                            className="
+mb-5
+
+text-lg
+sm:text-xl
+
+font-bold
+
+tracking-tight
+"
+                        >
+                            Entreprise
+                        </h2>
                         <div className="grid md:grid-cols-2 gap-6">
                             <StatCard
                                 title="Produits"
@@ -361,11 +367,30 @@ export default function Dashboard({ shops = [], activeShop, stats, roles }) {
                     </div>
 
                     <div>
-                        <h2 className="text-xl font-bold mb-4">
+                        <h2
+                            className="
+mb-5
+
+text-lg
+sm:text-xl
+
+font-bold
+
+tracking-tight
+"
+                        >
                             Actions rapides
                         </h2>
 
-                        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                        <div
+                            className="grid
+grid-cols-2
+sm:grid-cols-2
+lg:grid-cols-4
+gap-5 hover:-translate-y-1
+transition-all
+duration-300"
+                        >
                             {can("create_sale") && (
                                 <button
                                     onClick={() => router.visit("/pos")}
@@ -373,7 +398,9 @@ export default function Dashboard({ shops = [], activeShop, stats, roles }) {
                 bg-white
                 dark:bg-gray-900
                 rounded-3xl
-                p-6
+               p-4
+sm:p-6
+lg:p-8
                 shadow-sm
                 hover:shadow-xl
                 transition
@@ -392,7 +419,9 @@ export default function Dashboard({ shops = [], activeShop, stats, roles }) {
                 bg-white
                 dark:bg-gray-900
                 rounded-3xl
-                p-6
+                p-4
+sm:p-6
+lg:p-8
                 shadow-sm
                 hover:shadow-xl
                 transition
@@ -411,7 +440,9 @@ export default function Dashboard({ shops = [], activeShop, stats, roles }) {
                 bg-white
                 dark:bg-gray-900
                 rounded-3xl
-                p-6
+                p-4
+sm:p-6
+lg:p-8
                 shadow-sm
                 hover:shadow-xl
                 transition
@@ -430,7 +461,9 @@ export default function Dashboard({ shops = [], activeShop, stats, roles }) {
                 bg-white
                 dark:bg-gray-900
                 rounded-3xl
-                p-6
+                p-4
+sm:p-6
+lg:p-8
                 shadow-sm
                 hover:shadow-xl
                 transition
@@ -450,11 +483,26 @@ export default function Dashboard({ shops = [], activeShop, stats, roles }) {
         border
         border-gray-200
         dark:border-gray-800
-        p-6
+        p-4
+sm:p-6
+lg:p-8
         shadow-sm
     "
                     >
-                        <h2 className="text-xl font-bold mb-4">Alertes</h2>
+                        <h2
+                            className="
+mb-5
+
+text-lg
+sm:text-xl
+
+font-bold
+
+tracking-tight
+"
+                        >
+                            Alertes
+                        </h2>
 
                         <div className="space-y-3">
                             <div
